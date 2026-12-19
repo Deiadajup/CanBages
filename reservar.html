@@ -12,7 +12,7 @@
 <meta property="og:image" content="https://canbages.com/img/portada-perro-cesped.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d3328'/%3E%3Ctext x='32' y='44' font-family='Arial Black,Arial' font-weight='900' font-size='30' text-anchor='middle' fill='%23dcc68e'%3ECB%3C/text%3E%3C/svg%3E">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css?v=202612190951">
+<link rel="stylesheet" href="css/site.css?v=202612191022">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body data-page="Reservar">
@@ -25,9 +25,11 @@
   <a class="logo" href="index.html" data-label="Inicio">Can Bages</a>
   <ul class="menu">
       <li><a href="residencia.html" data-label="Residencia"><span>Residencia</span></a></li>
+      <li><a href="requisitos.html" data-label="Requisitos"><span>Requisitos</span></a></li>
       <li><a href="tarifas.html" data-label="Tarifas"><span>Tarifas</span></a></li>
       <li><a href="peluqueria.html" data-label="Peluquería"><span>Peluquería</span></a></li>
       <li><a href="educacion.html" data-label="Educación"><span>Educación</span></a></li>
+      <li><a href="preguntas.html" data-label="Preguntas"><span>Preguntas</span></a></li>
       <li><a href="contacto.html" data-label="Contacto"><span>Contacto</span></a></li>
   </ul>
   <a class="btn btn-fill" href="reservar.html" data-label="Reservar">Reservar plaza</a>
@@ -39,9 +41,11 @@
   <ul>
       <li><a class="big" href="index.html" data-label="Inicio">Inicio</a></li>
       <li><a class="big" href="residencia.html" data-label="Residencia">Residencia</a></li>
+      <li><a class="big" href="requisitos.html" data-label="Requisitos">Requisitos</a></li>
       <li><a class="big" href="tarifas.html" data-label="Tarifas">Tarifas</a></li>
       <li><a class="big" href="peluqueria.html" data-label="Peluquería">Peluquería</a></li>
       <li><a class="big" href="educacion.html" data-label="Educación">Educación</a></li>
+      <li><a class="big" href="preguntas.html" data-label="Preguntas">Preguntas</a></li>
       <li><a class="big" href="contacto.html" data-label="Contacto">Contacto</a></li>
       <li><a class="big straw" href="reservar.html" data-label="Reservar">Reservar plaza</a></li>
   </ul>
@@ -57,6 +61,30 @@
   </div>
 </section>
 
+<!-- Precios de la calculadora: cámbialos en data-p1 (primer perro) y data-p2 (siguientes) -->
+<section class="sec forest calc" id="calcula" data-p1="26" data-p2="18">
+  <div class="head-row">
+    <h2 class="mega" data-chars>Calcula el precio</h2>
+    <p class="lede" data-lines>Una aproximación según los días y los perros. Te confirmamos el precio final al reservar.</p>
+  </div>
+  <div class="calc-grid">
+    <div class="calc-ctl">
+      <div class="calc-row"><label for="cdias" class="calc-l">Días de estancia</label><output id="cdias-o" for="cdias">7 días</output></div>
+      <input type="range" id="cdias" min="1" max="120" value="7" step="1" aria-describedby="ctotal-desc">
+      <div class="calc-scale" aria-hidden="true"><span>1</span><span>30</span><span>60</span><span>90</span><span>120</span></div>
+      <div class="calc-row" style="margin-top:34px"><span class="calc-l" id="cperros-l">Perros</span>
+        <div class="stepper" role="group" aria-labelledby="cperros-l"><button type="button" id="cmenos" aria-label="Un perro menos">−</button><output id="cperros" aria-live="polite">1</output><button type="button" id="cmas" aria-label="Un perro más">+</button></div>
+      </div>
+      <div class="chk" style="margin-top:26px"><input id="crec" type="checkbox"><label for="crec">Recogida y entrega a domicilio</label></div>
+    </div>
+    <div class="calc-out" id="ctotal-desc" aria-live="polite">
+      <p class="calc-l">Total aproximado</p>
+      <p class="calc-total"><span id="ctotal">182</span><small> €</small></p>
+      <p id="cdesglose">7 días × 26 € (primer perro)</p>
+      <p id="cnota" class="calc-note"></p>
+    </div>
+  </div>
+</section>
 <section class="sec on-dark">
   <div class="two" style="grid-template-columns:minmax(0,7fr) minmax(0,4fr)">
     <form class="form" id="form" novalidate>
@@ -102,7 +130,7 @@
     </form>
     <aside style="align-self:start;position:sticky;top:100px">
       <div class="block"><h3 class="mid straw">Temporada alta</h3><p>En julio, agosto, septiembre, Semana Santa y Navidad reserva con antelación: hay que dejar una paga y señal.</p></div>
-      <div class="block"><h3 class="mid straw">Antes de venir</h3><p>Revisa las vacunas que pedimos y los horarios de entrada y salida.</p><a class="btn" href="residencia.html" data-label="Residencia">Ver requisitos</a></div>
+      <div class="block"><h3 class="mid straw">Antes de venir</h3><p>Revisa las vacunas que pedimos y los horarios de entrada y salida.</p><a class="btn" href="requisitos.html" data-label="Requisitos">Ver requisitos</a></div>
       <div class="block"><h3 class="mid straw">Prefieres llamar</h3><p><a href="tel:+34937145448">93 714 54 48</a><br><a href="tel:+34610210824">610 210 824</a></p></div>
     </aside>
   </div>
@@ -111,7 +139,9 @@
 <footer class="foot">
   <div class="foot-grid">
     <div><h3>La residencia</h3><ul>
-      <li><a href="residencia.html" data-label="Residencia">Instalaciones y requisitos</a></li>
+      <li><a href="residencia.html" data-label="Residencia">Instalaciones</a></li>
+      <li><a href="requisitos.html" data-label="Requisitos">Requisitos y horarios</a></li>
+      <li><a href="preguntas.html" data-label="Preguntas">Preguntas frecuentes</a></li>
       <li><a href="tarifas.html" data-label="Tarifas">Tarifas y formas de pago</a></li>
       <li><a href="reservar.html" data-label="Reservar">Reservar plaza</a></li></ul></div>
     <div><h3>Servicios</h3><ul>
@@ -131,11 +161,11 @@
   <a class="btn btn-fill" href="reservar.html" data-label="Reservar">Reservar</a>
 </div>
 
-<script src="js/vendor/gsap.min.js?v=202612190951" defer></script>
-<script src="js/vendor/ScrollTrigger.min.js?v=202612190951" defer></script>
-<script src="js/vendor/SplitText.min.js?v=202612190951" defer></script>
-<script src="js/vendor/ScrambleTextPlugin.min.js?v=202612190951" defer></script>
-<script src="js/vendor/lenis.min.js?v=202612190951" defer></script>
-<script src="js/site.js?v=202612190951" defer></script>
+<script src="js/vendor/gsap.min.js?v=202612191022" defer></script>
+<script src="js/vendor/ScrollTrigger.min.js?v=202612191022" defer></script>
+<script src="js/vendor/SplitText.min.js?v=202612191022" defer></script>
+<script src="js/vendor/ScrambleTextPlugin.min.js?v=202612191022" defer></script>
+<script src="js/vendor/lenis.min.js?v=202612191022" defer></script>
+<script src="js/site.js?v=202612191022" defer></script>
 </body>
 </html>

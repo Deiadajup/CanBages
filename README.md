@@ -31,12 +31,14 @@ Una web informativa de varias páginas, con animaciones al hacer scroll inspirad
 
 | Página | Archivo | Contenido |
 |---|---|---|
-| **Inicio** | `index.html` | Portada que se abre a pantalla completa, presentación, «El turno de noche», lo que nos hace diferentes (scroll horizontal) y accesos al resto |
+| **Inicio** | `index.html` | Valle 3D interactivo con música, opiniones de clientes, presentación, «El turno de noche», lo que nos hace diferentes (scroll horizontal) y accesos al resto |
 | **Residencia** | `residencia.html` | Instalaciones, requisitos de vacunación, horarios, medicación, dieta y consejos |
 | **Tarifas** | `tarifas.html` | Precio por día, descuentos, temporada alta y formas de pago |
 | **Peluquería** | `peluqueria.html` | Servicio de peluquería canina |
 | **Educación** | `educacion.html` | Baby-can, modalidades de obediencia y corrección de conductas |
-| **Reservar** | `reservar.html` | Formulario de reserva (correo o WhatsApp) con varios perros |
+| **Requisitos** | `requisitos.html` | Vacunas, horarios (con la recomendación de venir por la mañana la primera vez), medicación, dieta y consejos |
+| **Preguntas** | `preguntas.html` | Preguntas frecuentes desplegables |
+| **Reservar** | `reservar.html` | Calculadora de precio (días con barra deslizante y número de perros) y formulario de reserva (correo o WhatsApp) |
 | **Contacto** | `contacto.html` | Teléfonos, correo, dirección y mapa bajo demanda |
 
 ## 🌐 Infraestructura y despliegue
@@ -73,7 +75,8 @@ dig prueba.canbages.com +short        # Linux / macOS
 ## ⚙️ Características técnicas
 
 - **Animaciones con [GSAP](https://gsap.com) 3.13** (ScrollTrigger, SplitText y ScrambleText) y **scroll suave con [Lenis](https://lenis.darkroom.engineering)**. Las librerías están copiadas en `js/vendor/`, así que la web no depende de ningún CDN.
-- **Prado 3D en la portada** (`js/meadow.js`, WebGL2 sin librerías): hierba que se mueve con el viento, se aparta bajo el cursor y avanza hacia la cámara con el scroll. En móviles dibuja menos hojas y, si el navegador no tiene WebGL2, se muestra una foto.
+- **Valle 3D en la portada** (`js/valley.js`, con [three.js](https://threejs.org) en `js/vendor/`): colinas, árboles, casa con chimenea y humo, hierba que se mueve con el viento y se aparta bajo el cursor, y perros que corren. Al hacer clic en un perro (o pulsar G) se sienta, mira a la cámara y ladra. Ajusta la calidad sola según el ordenador.
+- **Sonido** (`js/sound.js`, Web Audio): música tranquila de pradera y ladridos generados en el navegador, sin archivos de audio. No suena nada hasta que la persona lo activa; tiene botón de silencio y volumen, recuerda la elección y baja la música al salir de la portada.
 - **Efectos:** cortina animada entre páginas, cursor propio, botones magnéticos, horario de hoy en vivo, barras de progreso, imagen que se expande a pantalla completa, titulares letra a letra, texto que se ilumina palabra a palabra, texto que se descifra, contadores, fotos que se destapan con parallax, escena fijada que encoge la foto, scroll horizontal, tarjetas que se apilan, cinta de palabras que acelera con el scroll, foto que sigue al cursor y borde curvo que se aplana.
 - **Accesible:** si el sistema pide reducir el movimiento (`prefers-reduced-motion`, por ejemplo con «Efectos de animación» desactivado en Windows), se mantienen las animaciones suaves y se quitan el scroll suave, los efectos fijados y el parallax. Si el JavaScript no carga, la web se muestra completa y estática.
 - **Sin cachés viejas:** los enlaces a CSS y JS llevan `?v=` con la fecha de generación.
@@ -89,7 +92,8 @@ CanBages/
 │   educacion.html, reservar.html, contacto.html   # Páginas (generadas)
 ├── css/site.css         # Estilos comunes
 ├── js/site.js           # Navegación, animaciones y formulario
-├── js/meadow.js         # Prado 3D de la portada
+├── js/valley.js         # Valle 3D de la portada
+├── js/sound.js          # Música y ladridos
 ├── js/vendor/           # GSAP y Lenis
 ├── fonts/archivo.woff2  # Tipografía
 ├── img/                 # Fotos

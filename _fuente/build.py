@@ -12,9 +12,11 @@ ROOT = Path(__file__).resolve().parent.parent
 
 NAV = [
     ("residencia.html", "Residencia"),
+    ("requisitos.html", "Requisitos"),
     ("tarifas.html", "Tarifas"),
     ("peluqueria.html", "Peluquería"),
     ("educacion.html", "Educación"),
+    ("preguntas.html", "Preguntas"),
     ("contacto.html", "Contacto"),
 ]
 
@@ -80,7 +82,9 @@ FOOT = """
 <footer class="foot">
   <div class="foot-grid">
     <div><h3>La residencia</h3><ul>
-      <li><a href="residencia.html" data-label="Residencia">Instalaciones y requisitos</a></li>
+      <li><a href="residencia.html" data-label="Residencia">Instalaciones</a></li>
+      <li><a href="requisitos.html" data-label="Requisitos">Requisitos y horarios</a></li>
+      <li><a href="preguntas.html" data-label="Preguntas">Preguntas frecuentes</a></li>
       <li><a href="tarifas.html" data-label="Tarifas">Tarifas y formas de pago</a></li>
       <li><a href="reservar.html" data-label="Reservar">Reservar plaza</a></li></ul></div>
     <div><h3>Servicios</h3><ul>
@@ -145,7 +149,20 @@ PAGES["index.html"] = ("Inicio",
     """
 <main id="main">
 <section class="hero" data-cursor="Mueve la hierba">
-  <canvas class="meadow" aria-hidden="true"></canvas>
+  <canvas class="meadow" aria-label="Valle con una casa y perros corriendo. Haz clic en un perro para que se siente y ladre; con el teclado, pulsa G." role="img"></canvas>
+  <div class="sound" id="sound" data-state="ask">
+    <div class="sound-ask" role="group" aria-labelledby="sound-q">
+      <p id="sound-q"><strong>¿Con sonido?</strong> Música tranquila de pradera y ladridos al tocar los perros.</p>
+      <div class="sound-btns"><button type="button" class="btn btn-fill" data-sound="on">Activar sonido</button><button type="button" class="btn" data-sound="off">Sin sonido</button></div>
+    </div>
+    <div class="sound-ctl">
+      <button type="button" class="sound-toggle" aria-pressed="false" aria-label="Activar sonido">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w1" d="M16 9.5a3.5 3.5 0 0 1 0 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="w2" d="M18.5 7a7 7 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M16.5 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span class="lbl">Sonido desactivado</span>
+      </button>
+      <input type="range" min="0" max="100" value="60" aria-label="Volumen">
+    </div>
+  </div>
   <div class="hero-media grain"><img src="img/portada-perro-cesped.jpg" alt="Perro revolcándose feliz en el césped de la finca" fetchpriority="high"></div>
   <p class="hero-tag">Residencia canina familiar<br>Castellar del Vallès · Desde 1992</p>
   <h1 class="mega hero-title" data-chars>Can Bages</h1>
@@ -211,6 +228,32 @@ PAGES["index.html"] = ("Inicio",
   <div class="hprogress" aria-hidden="true"><i></i></div>
 </section>
 
+<section class="reviews" id="opiniones" aria-labelledby="op-t">
+  <div class="sec-tight head-row" style="padding-bottom:0">
+    <h2 class="mega" id="op-t" data-chars>Lo que dicen las familias</h2>
+    <div>
+      <p class="lede" data-lines>La voz de nuestra comunidad: opiniones reales de quienes nos confían a su perro.</p>
+      <div class="rv-ctl"><button class="btn" type="button" data-rv="-1" aria-label="Opinión anterior">Anterior</button><button class="btn" type="button" data-rv="1" aria-label="Opinión siguiente">Siguiente</button></div>
+    </div>
+  </div>
+  <div class="rv-track" id="rv" tabindex="0" data-cursor="Arrastra" aria-label="Opiniones de clientes">
+      <article class="rv"><h3>Confianza absoluta desde hace años</h3><blockquote><p>No hay mejor tranquilidad cuando te vas de viaje que saber que tu perro está en manos de personas que aman de verdad su trabajo. Llevamos años confiando en Can Bages y el trato familiar es insuperable.</p></blockquote><p class="who">Carlos M.</p></article>
+      <article class="rv"><h3>El hecho de que vivan allí te da la vida</h3><blockquote><p>Me daba pánico dejar a mi perra sola por las noches en un polígono o un sitio vacío. Saber que ellos tienen su casa allí mismo y que están pendientes ante cualquier ruido o emergencia nocturna no tiene precio.</p></blockquote><p class="who">Laura S.</p></article>
+      <article class="rv"><h3>Un cambio radical gracias a la educación</h3><blockquote><p>Dejamos a nuestro perro para una estancia combinada con obediencia porque tenía problemas de conducta con otros perros. El trabajo de Toni ha sido espectacular; ahora los paseos en casa son una gozada.</p></blockquote><p class="who">Marta y Javi</p></article>
+      <article class="rv"><h3>El entorno es un paraíso para ellos</h3><blockquote><p>Instalaciones enormes en plena naturaleza. Mi perro es muy activo y vuelve a casa feliz y relajado de haber estado corriendo y oliendo en un ambiente tan tranquilo.</p></blockquote><p class="who">David G.</p></article>
+      <article class="rv"><h3>Atención veterinaria impecable</h3><blockquote><p>Mi perro es mayor y necesita medicación diaria estricta por un problema de corazón. Siguieron las pautas al pie de la letra y el seguimiento veterinario me dio una seguridad tremenda durante mis vacaciones.</p></blockquote><p class="who">Elena R.</p></article>
+      <article class="rv"><h3>Saben perfectamente cómo emparejarlos</h3><blockquote><p>Mi perra es un poco miedosa y me preocupaba que se estresara con los paseos en grupo. Toni usó su ojo de educador para juntarla solo con perros tranquilos y compatibles. Volvió feliz y con el rabo alto.</p></blockquote><p class="who">Sonia T.</p></article>
+      <article class="rv"><h3>Nos mantienen informados con fotos</h3><blockquote><p>Es genial estar fuera y recibir fotos de tu compañero jugando y pasándoselo bien en el parque. Te permite disfrutar de tus vacaciones sin remordimientos ni preocupaciones.</p></blockquote><p class="who">Daniel P.</p></article>
+      <article class="rv"><h3>Higiene de diez y vuelve impecable</h3><blockquote><p>Las instalaciones se ven superlimpias y el suelo de azulejo se nota que lo desinfectan a diario. Además, aproveché el servicio de peluquería y me lo entregaron bañado, cepillado y oliendo de maravilla.</p></blockquote><p class="who">Nuria B.</p></article>
+      <article class="rv"><h3>Ideal para familias con varios perros</h3><blockquote><p>Dejamos a nuestros dos labradores juntos en una de las caneras dobles. El espacio es perfecto para que no pierdan sus rutinas de estar juntos y el descuento por el segundo perro nos vino genial.</p></blockquote><p class="who">Familia Roca</p></article>
+      <article class="rv"><h3>Un trato humano que marca la diferencia</h3><blockquote><p>Se nota cuando un negocio es familiar y no una franquicia fría. El trato de Toni y todo el equipo es supercercano, te escuchan y se adaptan a las manías que pueda tener tu perro.</p></blockquote><p class="who">Albert F.</p></article>
+      <article class="rv"><h3>Perfecto para perros con mucha energía</h3><blockquote><p>Tengo un pastor alemán joven que necesita quemar mucha energía. El sistema de tres paseos diarios en esos parques tan grandes rodeados de bosque le vino de lujo. Volvió cansado y muy equilibrado.</p></blockquote><p class="who">Jordi L.</p></article>
+      <article class="rv"><h3>La mejor garantía legal y sanitaria</h3><blockquote><p>Buscaba un centro totalmente legal y que cumpliera las normativas de núcleo zoológico. Can Bages lo cumple todo de manera impecable, lo que te da una tranquilidad administrativa y sanitaria total.</p></blockquote><p class="who">Miguel A.</p></article>
+      <article class="rv"><h3>Mi perro entra moviendo la cola</h3><blockquote><p>El mejor indicador de que un sitio es bueno es la reacción de tu mascota. El mío ve a Toni y se vuelve loco de alegría, entra corriendo sin mirar atrás. Esa es mi mejor reseña.</p></blockquote><p class="who">Paula V.</p></article>
+      <article class="rv"><h3>Profesionales con criterio y honestidad</h3><blockquote><p>Te explican las cosas claras, desde los horarios hasta los requisitos de las vacunas. Se agradece la honestidad de un centro con tanta experiencia que no te vende humo, sino cuidado real.</p></blockquote><p class="who">Ramón J.</p></article>
+  </div>
+</section>
+
 <section class="sec-tight">
   <div class="marquee" aria-hidden="true"><div class="marquee-in">
     <span>Residencia</span><span class="dot">●</span><span>Peluquería</span><span class="dot">●</span><span>Educación canina</span><span class="dot">●</span><span>Castellar del Vallès</span><span class="dot">●</span>
@@ -223,14 +266,16 @@ PAGES["index.html"] = ("Inicio",
     <p class="lede" data-lines>Cada servicio tiene su página con todos los detalles.</p>
   </div>
   <ul class="explore">
-    <li><a href="residencia.html" data-label="Residencia"><span class="big">Residencia</span><p>Instalaciones, requisitos, horarios y consejos.</p></a></li>
+    <li><a href="residencia.html" data-label="Residencia"><span class="big">Residencia</span><p>Instalaciones y lo que incluye cada día.</p></a></li>
+    <li><a href="requisitos.html" data-label="Requisitos"><span class="big">Requisitos</span><p>Vacunas, horarios, medicación y consejos.</p></a></li>
     <li><a href="tarifas.html" data-label="Tarifas"><span class="big">Tarifas</span><p>Precios por día, descuentos y formas de pago.</p></a></li>
     <li><a href="peluqueria.html" data-label="Peluquería"><span class="big">Peluquería</span><p>Baño, cepillado y corte según su raza.</p></a></li>
     <li><a href="educacion.html" data-label="Educación"><span class="big">Educación</span><p>Cachorros, obediencia y corrección de conductas.</p></a></li>
+    <li><a href="preguntas.html" data-label="Preguntas"><span class="big">Preguntas</span><p>Las dudas más habituales, resueltas.</p></a></li>
     <li><a href="contacto.html" data-label="Contacto"><span class="big">Contacto</span><p>Teléfonos, correo y cómo llegar.</p></a></li>
   </ul>
   <div class="peek" aria-hidden="true">
-    <img src="img/nave-habitaciones.jpg" alt=""><img src="img/dos-huskies.jpg" alt=""><img src="img/peluqueria-secado.jpg" alt=""><img src="img/educacion-agility-salto.jpg" alt=""><img src="img/furgoneta-recogida.jpg" alt="">
+    <img src="img/nave-habitaciones.jpg" alt=""><img src="img/patio-vallado.jpg" alt=""><img src="img/dos-huskies.jpg" alt=""><img src="img/peluqueria-secado.jpg" alt=""><img src="img/educacion-agility-salto.jpg" alt=""><img src="img/perros-tumbados.jpg" alt=""><img src="img/furgoneta-recogida.jpg" alt="">
   </div>
 </section>
 """ + cta("Su plaza le espera", "Rellena el formulario o llámanos. En temporada alta, reserva con antelación.") + "</main>")
@@ -272,54 +317,11 @@ PAGES["residencia.html"] = ("Residencia",
 </section>
 
 <section class="sec mist">
-  <h2 class="mega" data-chars>Antes de venir</h2>
-  <div class="two" style="margin-top:clamp(40px,6vw,80px)">
+  <div class="head-row">
+    <h2 class="mega" data-chars>Antes de venir</h2>
     <div>
-      <div class="block">
-        <h3>Requisitos</h3>
-        <p>Cartilla con las vacunas anuales al día. Necesitamos estas vacunas:</p>
-        <ul class="dots" data-stagger>
-          <li>Vacuna hexavalente (parvovirus, hepatitis, leptospirosis, etc.).</li>
-          <li>Vacuna de la rabia.</li>
-          <li>Vacuna de la <em>Bordetella bronchiseptica</em> (tos de las perreras, neumonía).</li>
-          <li>Desparasitación interna y externa al día.</li>
-        </ul>
-        <p class="note">La vacuna de la Bordetella tiene que ser inyectada. Si es intranasal u oral, se tiene que poner 6 semanas antes de su estancia.</p>
-        <p style="margin-top:18px">No se admiten perros con enfermedades víricas. Para perras en celo, consúltanos.</p>
-      </div>
-    </div>
-    <div>
-      <div class="block">
-        <h3>Horarios</h3>
-        <table>
-          <caption class="sr">Horarios de entrada y salida</caption>
-          <thead><tr><th scope="col"></th><th scope="col">Verano<br><span class="muted" style="font-weight:400">1 abr – 31 oct</span></th><th scope="col">Invierno<br><span class="muted" style="font-weight:400">1 nov – 31 mar</span></th></tr></thead>
-          <tbody data-stagger>
-            <tr><th scope="row">Entradas, lunes a viernes</th><td>12:00 – 14:00<br>17:00 – 19:00</td><td>12:00 – 14:00<br>16:00 – 18:00</td></tr>
-            <tr><th scope="row">Entradas, sábado</th><td>12:00 – 14:00</td><td>12:00 – 14:00</td></tr>
-            <tr><th scope="row">Salidas, lunes a sábado</th><td>10:00 – 12:00</td><td>10:00 – 12:00</td></tr>
-          </tbody>
-        </table>
-        <p class="note">Si es la primera vez que se queda, te recomendamos traerlo por la mañana para que haga una buena socialización con el entorno y los perros.</p>
-        <p style="margin-top:14px;font-weight:700">Domingos y festivos, cerrado al público.</p>
-        <p class="today today-light" data-hoy></p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="sec forest">
-  <div class="two">
-    <div>
-      <h3 class="big" data-chars>Medicación y dieta</h3>
-      <p class="lede" style="margin-top:24px" data-lines>Si tu perro sigue un tratamiento, indícalo por escrito con las dosis. Para dietas especiales, tráenos el alimento y la cantidad diaria.</p>
-    </div>
-    <div>
-      <h3 class="big" data-chars>Consejos</h3>
-      <ul class="dots lede" style="margin-top:24px" data-stagger>
-        <li>Para estancias largas, si es la primera vez o si tu perro tiene ansiedad, prueba antes unos días.</li>
-        <li>Avísanos de su carácter: si pasea con otros perros, si obedece, si es juguetón o si está en celo.</li>
-      </ul>
+      <p class="lede" data-lines>Vacunas, horarios de entrada y salida, medicación, dieta y consejos para su primera estancia.</p>
+      <a class="btn btn-forest" href="requisitos.html" data-label="Requisitos">Ver los requisitos</a>
     </div>
   </div>
 </section>
@@ -435,6 +437,30 @@ PAGES["reservar.html"] = ("Reservar",
     "<main id=\"main\">" + phero("Reservar plaza", "Reserva su plaza",
         "Rellena el formulario y te confirmamos la plaza. El mensaje se prepara en tu correo o en WhatsApp y lo envías tú.",
         "perro-negro-lengua", "Perro negro con la lengua fuera mirando a cámara", "50% 25%") + """
+<!-- Precios de la calculadora: cámbialos en data-p1 (primer perro) y data-p2 (siguientes) -->
+<section class="sec forest calc" id="calcula" data-p1="26" data-p2="18">
+  <div class="head-row">
+    <h2 class="mega" data-chars>Calcula el precio</h2>
+    <p class="lede" data-lines>Una aproximación según los días y los perros. Te confirmamos el precio final al reservar.</p>
+  </div>
+  <div class="calc-grid">
+    <div class="calc-ctl">
+      <div class="calc-row"><label for="cdias" class="calc-l">Días de estancia</label><output id="cdias-o" for="cdias">7 días</output></div>
+      <input type="range" id="cdias" min="1" max="120" value="7" step="1" aria-describedby="ctotal-desc">
+      <div class="calc-scale" aria-hidden="true"><span>1</span><span>30</span><span>60</span><span>90</span><span>120</span></div>
+      <div class="calc-row" style="margin-top:34px"><span class="calc-l" id="cperros-l">Perros</span>
+        <div class="stepper" role="group" aria-labelledby="cperros-l"><button type="button" id="cmenos" aria-label="Un perro menos">−</button><output id="cperros" aria-live="polite">1</output><button type="button" id="cmas" aria-label="Un perro más">+</button></div>
+      </div>
+      <div class="chk" style="margin-top:26px"><input id="crec" type="checkbox"><label for="crec">Recogida y entrega a domicilio</label></div>
+    </div>
+    <div class="calc-out" id="ctotal-desc" aria-live="polite">
+      <p class="calc-l">Total aproximado</p>
+      <p class="calc-total"><span id="ctotal">182</span><small> €</small></p>
+      <p id="cdesglose">7 días × 26 € (primer perro)</p>
+      <p id="cnota" class="calc-note"></p>
+    </div>
+  </div>
+</section>
 <section class="sec on-dark">
   <div class="two" style="grid-template-columns:minmax(0,7fr) minmax(0,4fr)">
     <form class="form" id="form" novalidate>
@@ -480,7 +506,7 @@ PAGES["reservar.html"] = ("Reservar",
     </form>
     <aside style="align-self:start;position:sticky;top:100px">
       <div class="block"><h3 class="mid straw">Temporada alta</h3><p>En julio, agosto, septiembre, Semana Santa y Navidad reserva con antelación: hay que dejar una paga y señal.</p></div>
-      <div class="block"><h3 class="mid straw">Antes de venir</h3><p>Revisa las vacunas que pedimos y los horarios de entrada y salida.</p><a class="btn" href="residencia.html" data-label="Residencia">Ver requisitos</a></div>
+      <div class="block"><h3 class="mid straw">Antes de venir</h3><p>Revisa las vacunas que pedimos y los horarios de entrada y salida.</p><a class="btn" href="requisitos.html" data-label="Requisitos">Ver requisitos</a></div>
       <div class="block"><h3 class="mid straw">Prefieres llamar</h3><p><a href="tel:+34937145448">93 714 54 48</a><br><a href="tel:+34610210824">610 210 824</a></p></div>
     </aside>
   </div>
@@ -517,10 +543,98 @@ PAGES["contacto.html"] = ("Contacto",
 </section>
 """ + cta("Reserva su plaza", "Rellena el formulario y te confirmamos la plaza.") + "</main>")
 
+# ------------------------------------------------------------------ REQUISITOS
+PAGES["requisitos.html"] = ("Requisitos",
+    head("Requisitos y horarios · Can Bages", "Vacunas que necesita tu perro, horarios de entrada y salida, medicación, dieta y consejos para su estancia en Can Bages."),
+    "<main id=\"main\">" + phero("Antes de venir", "Requisitos",
+        "Todo lo que necesita tu perro para alojarse con nosotros.",
+        "nave-habitaciones", "La nave cubierta con las habitaciones", "50% 50%") + """
+<section class="sec" id="requisitos">
+  <div class="two">
+    <div>
+      <h2 class="big" data-chars>Requisitos</h2>
+      <p class="lede" style="margin-top:28px"><strong>Cartilla con vacunas anuales al día con las siguientes vacunas:</strong></p>
+    </div>
+    <ul class="req" data-stagger>
+      <li>Vacuna hexavalente (parvovirus, hepatitis, Brom, leptospirosis, etc.).</li>
+      <li>Vacuna de la rabia.</li>
+      <li>Vacuna de la <em>Bordetella bronchiseptica</em> (tos de las perreras, neumonía). <strong class="hl">Esta vacuna ha de ser pinchada; si es intranasal u oral, se tiene que poner 6 semanas antes de su estancia.</strong></li>
+      <li>Desparasitación interna y externa al día.</li>
+      <li>No se admiten perros con enfermedades víricas.</li>
+      <li>Perras en celo en temporada (consultar).</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec mist" id="horarios">
+  <div class="head-row">
+    <h2 class="mega" data-chars>Horarios</h2>
+    <p class="today today-light" data-hoy></p>
+  </div>
+  <div class="hours" data-stagger>
+    <div class="hcard">
+      <p class="hseason">Horario de verano · del 1 de abril al 31 de octubre</p>
+      <h3 class="mid">Entradas</h3>
+      <p>De lunes a viernes de 12:00 a 14:00 y de 17:00 a 19:00.</p>
+      <p>Sábado de 12:00 a 14:00.</p>
+      <h3 class="mid" style="margin-top:26px">Salidas</h3>
+      <p>De lunes a sábado de 10:00 a 12:00.</p>
+    </div>
+    <div class="hcard dark">
+      <p class="hseason">Horario de invierno · del 1 de noviembre al 31 de marzo</p>
+      <h3 class="mid">Por las tardes</h3>
+      <p>En invierno el horario por las tardes será de 16:00 a 18:00.</p>
+      <p class="muted">El resto del horario es igual que en verano.</p>
+    </div>
+  </div>
+  <p class="morning" data-lines>(Si es la primera vez que se queda, se recomienda que sea en horario de la mañana para hacer una buena socialización con el entorno y los perros).</p>
+</section>
+
+<section class="sec forest" id="medicacion">
+  <div class="two">
+    <div>
+      <h2 class="big" data-chars>Medicación y dieta</h2>
+      <p class="lede" style="margin-top:28px" data-lines>Si tu mascota sigue un tratamiento, indícalo por escrito con las dosis. Para dietas especiales, tráenos el alimento y la cantidad diaria.</p>
+    </div>
+    <div id="consejos">
+      <h2 class="big" data-chars>Consejos</h2>
+      <ul class="dots lede" style="margin-top:28px" data-stagger>
+        <li>Para estancias largas, primera vez, perros con ansiedad, prueba antes unos días.</li>
+        <li>Avísanos del carácter de tu mascota: si pasea con otros perros, si obedece, si es juguetón o si está en celo.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+""" + cta("¿Tienes dudas?", "Mira las preguntas frecuentes o llámanos.", ("preguntas.html", "Preguntas frecuentes", "Preguntas")) + "</main>")
+
+# ------------------------------------------------------------------ PREGUNTAS
+PAGES["preguntas.html"] = ("Preguntas",
+    head("Preguntas frecuentes · Can Bages", "Respuestas a las dudas más habituales sobre la residencia canina Can Bages: vacunas, horarios, precios, paseos, medicación y reservas."),
+    "<main id=\"main\">" + phero("Preguntas frecuentes", "Preguntas",
+        "Lo que más nos preguntan antes de dejarnos a su perro.",
+        "perros-tumbados", "Dos perros descansando juntos en el campo", "50% 55%") + """
+<section class="sec">
+  <div class="faq" data-stagger>
+    <details class="faq-item"><summary><span>¿Qué vacunas necesita mi perro para quedarse?</span><i aria-hidden="true"></i></summary><div class="faq-a"><p>Cartilla con las vacunas anuales al día: hexavalente, rabia y Bordetella bronchiseptica (tos de las perreras), además de la desparasitación interna y externa al día. La vacuna de la Bordetella ha de ser pinchada; si es intranasal u oral, se tiene que poner 6 semanas antes de su estancia. <a href="requisitos.html" data-label="Requisitos">Ver todos los requisitos</a>.</p></div></details>
+    <details class="faq-item"><summary><span>¿En qué horario puedo traerlo y recogerlo?</span><i aria-hidden="true"></i></summary><div class="faq-a"><p>Entradas de lunes a viernes de 12:00 a 14:00 y de 17:00 a 19:00 (en invierno, de 16:00 a 18:00 por la tarde), y sábados de 12:00 a 14:00. Salidas de lunes a sábado de 10:00 a 12:00. Domingos y festivos, cerrado al público.</p></div></details>
+    <details class="faq-item"><summary><span>Es su primera vez, ¿cuándo es mejor traerlo?</span><i aria-hidden="true"></i></summary><div class="faq-a"><p>Por la mañana. Así hace una buena socialización con el entorno y los perros. Para estancias largas, si es su primera vez o si tiene ansiedad, te recomendamos probar antes unos días.</p></div></details>
+    <details class="faq-item"><summary><span>¿Hay alguien por la noche?</span><i aria-hidden="true"></i></summary><div class="faq-a"><p>Sí. Nuestra casa está en el mismo recinto de la residencia, así que estamos presentes las 24 horas para supervisar que todo esté en orden y atender cualquier imprevisto.</p></div></details>
+    <details class="faq-item"><summary><span>¿Pasea con otros perros?</span><i aria-hidden="true"></i></summary><div class="faq-a"><p>Tiene paseos diarios en nuestros 11 patios, individuales o en grupo. Analizamos su carácter y solo lo juntamos con perros compatibles.</p></div></details>
+    <details class="faq-item"><summary><span>¿Puede seguir su medicación o su dieta?</span><i aria-hidden="true"></i></summary><div class="faq-a"><p>Sí. Si sigue un tratamiento, indícalo por escrito con las dosis. Para dietas especiales, tráenos el alimento y la cantidad diaria.</p></div></details>
+    <details class="faq-item"><summary><span>¿Cuánto cuesta la estancia?</span><i aria-hidden="true"></i></summary><div class="faq-a"><p>26 € por día el primer perro y 18 € por día a partir del segundo de la misma familia. Hay descuento en estancias de más de 30 días. Puedes calcular el precio aproximado en la página de <a href="reservar.html" data-label="Reservar">reservar</a>.</p></div></details>
+    <details class="faq-item"><summary><span>¿Pueden estar juntos mis dos perros?</span><i aria-hidden="true"></i></summary><div class="faq-a"><p>Sí, si se llevan bien pueden compartir una de nuestras 16 habitaciones dobles de 4 × 3 m, y el segundo perro tiene precio reducido.</p></div></details>
+    <details class="faq-item"><summary><span>¿Podéis recogerlo en casa?</span><i aria-hidden="true"></i></summary><div class="faq-a"><p>Sí, tenemos recogida y entrega a domicilio de lunes a viernes. El precio es a valorar según la distancia.</p></div></details>
+    <details class="faq-item"><summary><span>¿Admitís perras en celo?</span><i aria-hidden="true"></i></summary><div class="faq-a"><p>Consúltanos antes de reservar. Tampoco se admiten perros con enfermedades víricas.</p></div></details>
+    <details class="faq-item"><summary><span>¿Cómo reservo y cómo pago?</span><i aria-hidden="true"></i></summary><div class="faq-a"><p>Con el formulario de reserva, por teléfono o por WhatsApp. En julio, agosto, septiembre, Semana Santa y Navidad hay que reservar con antelación y dejar una paga y señal. Puedes pagar en efectivo, con tarjeta o por Bizum.</p></div></details>
+    <details class="faq-item"><summary><span>¿Puedo aprovechar para que le hagan peluquería?</span><i aria-hidden="true"></i></summary><div class="faq-a"><p>Sí. En nuestra peluquería lo bañamos, cepillamos y cortamos según su raza para que lo recojas impecable.</p></div></details>
+  </div>
+</section>
+""" + cta("¿Algo más?", "Llámanos o escríbenos por WhatsApp y te lo contamos.", ("contacto.html", "Ver contacto", "Contacto")) + "</main>")
+
 
 def build():
     for name, (label, h, body) in PAGES.items():
-        foot = FOOT.replace("__MEADOW__", '<script src="js/meadow.js?v=__VER__" defer></script>\n' if name == "index.html" else "")
+        foot = FOOT.replace("__MEADOW__", '<script src="js/sound.js?v=__VER__" defer></script>\n<script type="module" src="js/valley.js?v=__VER__"></script>\n' if name == "index.html" else "")
         html = h + header(name, label) + body + foot
         # Carga diferida de todas las fotos menos las de cabecera
         html = re.sub(r'<img (?![^>]*fetchpriority)', '<img loading="lazy" decoding="async" ', html)

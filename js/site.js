@@ -24,7 +24,7 @@
   d.addEventListener('keydown', e => { if (e.key === 'Escape' && burger?.getAttribute('aria-expanded') === 'true') openDrawer(false); });
 
   /* ---------- Formulario de reserva y mapa (funcionan aunque no haya animaciones) ---------- */
-  initForm(); initMap(); initHours();
+  initForm(); initMap(); initHours(); initReviews(); initFaq(); initCalc();
 
   if (!G) {
     if (curtain) curtain.style.visibility = 'hidden';
@@ -160,6 +160,7 @@
         scrollTrigger: { trigger: list, start: 'top 85%', once: true } });
     });
 
+    if (location.hash && $(location.hash)) setTimeout(() => lenis ? lenis.scrollTo(location.hash, { offset: -70, immediate: true }) : $(location.hash).scrollIntoView(), 50);
     if (soft) { softPanels(); explore(); cursor(); magnetic(); ScrollTrigger.refresh(); return; }
     hero(); pageHero(); night(); horizontal(); marquee(); explore(); curve(); stickList(); cards(); footer(); cursor(); magnetic();
     ScrollTrigger.refresh();
@@ -303,6 +304,7 @@
     const c = $('.cursor'); if (!c) return;
     d.documentElement.classList.add('has-cursor');
     const span = $('span', c);
+    window.CBCursorLabel = txt => { c.classList.toggle('label', !!txt); c.classList.remove('link'); span.textContent = txt || ''; };
     const xTo = gsap.quickTo(c, 'x', { duration: .45, ease: 'power3' }), yTo = gsap.quickTo(c, 'y', { duration: .45, ease: 'power3' });
     addEventListener('pointermove', e => { xTo(e.clientX); yTo(e.clientY); }, { passive: true });
     d.addEventListener('pointerover', e => {
@@ -323,6 +325,77 @@
       b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); xTo((e.clientX - r.left - r.width / 2) * .3); yTo((e.clientY - r.top - r.height / 2) * .4); });
       b.addEventListener('pointerleave', () => { xTo(0); yTo(0); });
     });
+  }
+
+
+  /* Opiniones: arrastrar con el ratón y botones */
+  function initReviews() {
+    const tr = $('#rv'); if (!tr) return;
+    const step = () => (tr.firstElementChild?.offsetWidth || 400) + 18;
+    $$('[data-rv]').forEach(b => b.addEventListener('click', () => tr.scrollBy({ left: +b.dataset.rv * step(), behavior: reduce ? 'auto' : 'smooth' })));
+    let down = false, sx = 0, sl = 0, moved = false;
+    tr.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; down = true; moved = false; sx = e.clientX; sl = tr.scrollLeft; tr.classList.add('drag'); });
+    addEventListener('pointermove', e => { if (!down) return; const dx = e.clientX - sx; if (Math.abs(dx) > 4) moved = true; tr.scrollLeft = sl - dx; });
+    addEventListener('pointerup', () => { if (!down) return; down = false; tr.classList.remove('drag');
+      const i = Math.round(tr.scrollLeft / step()); tr.scrollTo({ left: i * step(), behavior: reduce ? 'auto' : 'smooth' }); });
+    tr.addEventListener('click', e => { if (moved) e.preventDefault(); }, true);
+    tr.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); tr.scrollBy({ left: (e.key === 'ArrowRight' ? 1 : -1) * step(), behavior: 'smooth' }); } });
+  }
+
+  /* Preguntas: se abren y cierran con animación */
+  function initFaq() {
+    $$('.faq-item').forEach(it => {
+      const sum = $('summary', it), ans = $('.faq-a', it);
+      sum.addEventListener('click', e => {
+        if (!window.gsap || reduce) return;
+        e.preventDefault();
+        if (it.open) {
+          gsap.to(ans, { height: 0, duration: .45, ease: 'power3.inOut', onComplete: () => { it.open = false; gsap.set(ans, { clearProps: 'height' }); window.ScrollTrigger?.refresh(); } });
+        } else {
+          it.open = true;
+          gsap.fromTo(ans, { height: 0 }, { height: 'auto', duration: .55, ease: 'power3.out', onComplete: () => window.ScrollTrigger?.refresh() });
+          gsap.from($('p', ans), { y: 16, opacity: 0, duration: .5, delay: .1, ease: 'power2.out' });
+        }
+      });
+    });
+  }
+
+  /* Calculadora de precio */
+  function initCalc() {
+    const box = $('#calcula'); if (!box) return;
+    const P1 = +box.dataset.p1, P2 = +box.dataset.p2;
+    const r = $('#cdias'), ro = $('#cdias-o'), dogsO = $('#cperros'), minus = $('#cmenos'), plus = $('#cmas'), rec = $('#crec');
+    const tot = $('#ctotal'), des = $('#cdesglose'), nota = $('#cnota');
+    let dogs = 1, shown = 0;
+    const eur = v => v.toLocaleString('es-ES');
+    const render = () => {
+      const days = +r.value, perDay = P1 + P2 * (dogs - 1), total = days * perDay;
+      ro.textContent = days + (days === 1 ? ' día' : ' días');
+      r.style.setProperty('--fill', ((days - 1) / (r.max - 1) * 100) + '%');
+      r.setAttribute('aria-valuetext', ro.textContent);
+      dogsO.textContent = dogs; minus.disabled = dogs <= 1; plus.disabled = dogs >= 4;
+      des.textContent = `${days} ${days === 1 ? 'día' : 'días'} × ${eur(P1)} € (primer perro)` + (dogs > 1 ? ` + ${days} × ${eur(P2)} € × ${dogs - 1} ${dogs === 2 ? 'perro más' : 'perros más'}` : '') + (rec.checked ? ' + recogida a valorar' : '');
+      nota.textContent = days > 90 ? 'Más de 3 meses: descuento de hasta el 50 %. El precio final será menor.'
+        : days > 30 ? 'Más de 30 días: tiene descuento. El precio final será menor.' : '';
+      if (window.gsap && !reduce) { const o = { v: shown }; gsap.to(o, { v: total, duration: .5, ease: 'power3.out', overwrite: true, onUpdate: () => tot.textContent = eur(Math.round(o.v)) }); }
+      else tot.textContent = eur(total);
+      shown = total;
+    };
+    r.addEventListener('input', render);
+    minus.addEventListener('click', () => { dogs = Math.max(1, dogs - 1); render(); });
+    plus.addEventListener('click', () => { dogs = Math.min(4, dogs + 1); render(); });
+    rec.addEventListener('change', render);
+    // Se sincroniza con las fechas y los perros del formulario
+    const ent = $('#entrada'), sal = $('#salida'), dogsBox = $('#dogs');
+    const syncDates = () => {
+      if (!ent?.value || !sal?.value) return;
+      const n = Math.round((new Date(sal.value) - new Date(ent.value)) / 864e5);
+      if (n >= 1) { r.value = Math.min(+r.max, n); render(); }
+    };
+    ent?.addEventListener('change', syncDates); sal?.addEventListener('change', syncDates);
+    if (dogsBox) new MutationObserver(() => { dogs = Math.min(4, Math.max(1, $$('.dog', dogsBox).length)); render(); }).observe(dogsBox, { childList: true });
+    $('#recogida')?.addEventListener('change', e => { rec.checked = e.target.checked; render(); });
+    render();
   }
 
   /* Horario de hoy, según la hora de Castellar del Vallès */

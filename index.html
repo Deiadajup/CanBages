@@ -12,7 +12,7 @@
 <meta property="og:image" content="https://canbages.com/img/portada-perro-cesped.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d3328'/%3E%3Ctext x='32' y='44' font-family='Arial Black,Arial' font-weight='900' font-size='30' text-anchor='middle' fill='%23dcc68e'%3ECB%3C/text%3E%3C/svg%3E">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css?v=202612190951">
+<link rel="stylesheet" href="css/site.css?v=202612191022">
 <script>document.documentElement.classList.add('js')</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"LocalBusiness","name":"Residencia Canina Can Bages","url":"https://canbages.com/","telephone":["+34937145448","+34610210824"],"email":"info@canbages.com","foundingDate":"1992","description":"Residencia canina familiar en plena naturaleza, con peluquería y educación canina.","address":{"@type":"PostalAddress","streetAddress":"Carretera C-1415a, km 30","addressLocality":"Castellar del Vallès","addressRegion":"Barcelona","addressCountry":"ES"}}</script>
 </head>
@@ -26,9 +26,11 @@
   <a class="logo" href="index.html" data-label="Inicio">Can Bages</a>
   <ul class="menu">
       <li><a href="residencia.html" data-label="Residencia"><span>Residencia</span></a></li>
+      <li><a href="requisitos.html" data-label="Requisitos"><span>Requisitos</span></a></li>
       <li><a href="tarifas.html" data-label="Tarifas"><span>Tarifas</span></a></li>
       <li><a href="peluqueria.html" data-label="Peluquería"><span>Peluquería</span></a></li>
       <li><a href="educacion.html" data-label="Educación"><span>Educación</span></a></li>
+      <li><a href="preguntas.html" data-label="Preguntas"><span>Preguntas</span></a></li>
       <li><a href="contacto.html" data-label="Contacto"><span>Contacto</span></a></li>
   </ul>
   <a class="btn btn-fill" href="reservar.html" data-label="Reservar">Reservar plaza</a>
@@ -40,9 +42,11 @@
   <ul>
       <li><a class="big" href="index.html" data-label="Inicio">Inicio</a></li>
       <li><a class="big" href="residencia.html" data-label="Residencia">Residencia</a></li>
+      <li><a class="big" href="requisitos.html" data-label="Requisitos">Requisitos</a></li>
       <li><a class="big" href="tarifas.html" data-label="Tarifas">Tarifas</a></li>
       <li><a class="big" href="peluqueria.html" data-label="Peluquería">Peluquería</a></li>
       <li><a class="big" href="educacion.html" data-label="Educación">Educación</a></li>
+      <li><a class="big" href="preguntas.html" data-label="Preguntas">Preguntas</a></li>
       <li><a class="big" href="contacto.html" data-label="Contacto">Contacto</a></li>
       <li><a class="big straw" href="reservar.html" data-label="Reservar">Reservar plaza</a></li>
   </ul>
@@ -51,7 +55,20 @@
 
 <main id="main">
 <section class="hero" data-cursor="Mueve la hierba">
-  <canvas class="meadow" aria-hidden="true"></canvas>
+  <canvas class="meadow" aria-label="Valle con una casa y perros corriendo. Haz clic en un perro para que se siente y ladre; con el teclado, pulsa G." role="img"></canvas>
+  <div class="sound" id="sound" data-state="ask">
+    <div class="sound-ask" role="group" aria-labelledby="sound-q">
+      <p id="sound-q"><strong>¿Con sonido?</strong> Música tranquila de pradera y ladridos al tocar los perros.</p>
+      <div class="sound-btns"><button type="button" class="btn btn-fill" data-sound="on">Activar sonido</button><button type="button" class="btn" data-sound="off">Sin sonido</button></div>
+    </div>
+    <div class="sound-ctl">
+      <button type="button" class="sound-toggle" aria-pressed="false" aria-label="Activar sonido">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w1" d="M16 9.5a3.5 3.5 0 0 1 0 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="w2" d="M18.5 7a7 7 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M16.5 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span class="lbl">Sonido desactivado</span>
+      </button>
+      <input type="range" min="0" max="100" value="60" aria-label="Volumen">
+    </div>
+  </div>
   <div class="hero-media grain"><img src="img/portada-perro-cesped.jpg" alt="Perro revolcándose feliz en el césped de la finca" fetchpriority="high"></div>
   <p class="hero-tag">Residencia canina familiar<br>Castellar del Vallès · Desde 1992</p>
   <h1 class="mega hero-title" data-chars>Can Bages</h1>
@@ -117,6 +134,32 @@
   <div class="hprogress" aria-hidden="true"><i></i></div>
 </section>
 
+<section class="reviews" id="opiniones" aria-labelledby="op-t">
+  <div class="sec-tight head-row" style="padding-bottom:0">
+    <h2 class="mega" id="op-t" data-chars>Lo que dicen las familias</h2>
+    <div>
+      <p class="lede" data-lines>La voz de nuestra comunidad: opiniones reales de quienes nos confían a su perro.</p>
+      <div class="rv-ctl"><button class="btn" type="button" data-rv="-1" aria-label="Opinión anterior">Anterior</button><button class="btn" type="button" data-rv="1" aria-label="Opinión siguiente">Siguiente</button></div>
+    </div>
+  </div>
+  <div class="rv-track" id="rv" tabindex="0" data-cursor="Arrastra" aria-label="Opiniones de clientes">
+      <article class="rv"><h3>Confianza absoluta desde hace años</h3><blockquote><p>No hay mejor tranquilidad cuando te vas de viaje que saber que tu perro está en manos de personas que aman de verdad su trabajo. Llevamos años confiando en Can Bages y el trato familiar es insuperable.</p></blockquote><p class="who">Carlos M.</p></article>
+      <article class="rv"><h3>El hecho de que vivan allí te da la vida</h3><blockquote><p>Me daba pánico dejar a mi perra sola por las noches en un polígono o un sitio vacío. Saber que ellos tienen su casa allí mismo y que están pendientes ante cualquier ruido o emergencia nocturna no tiene precio.</p></blockquote><p class="who">Laura S.</p></article>
+      <article class="rv"><h3>Un cambio radical gracias a la educación</h3><blockquote><p>Dejamos a nuestro perro para una estancia combinada con obediencia porque tenía problemas de conducta con otros perros. El trabajo de Toni ha sido espectacular; ahora los paseos en casa son una gozada.</p></blockquote><p class="who">Marta y Javi</p></article>
+      <article class="rv"><h3>El entorno es un paraíso para ellos</h3><blockquote><p>Instalaciones enormes en plena naturaleza. Mi perro es muy activo y vuelve a casa feliz y relajado de haber estado corriendo y oliendo en un ambiente tan tranquilo.</p></blockquote><p class="who">David G.</p></article>
+      <article class="rv"><h3>Atención veterinaria impecable</h3><blockquote><p>Mi perro es mayor y necesita medicación diaria estricta por un problema de corazón. Siguieron las pautas al pie de la letra y el seguimiento veterinario me dio una seguridad tremenda durante mis vacaciones.</p></blockquote><p class="who">Elena R.</p></article>
+      <article class="rv"><h3>Saben perfectamente cómo emparejarlos</h3><blockquote><p>Mi perra es un poco miedosa y me preocupaba que se estresara con los paseos en grupo. Toni usó su ojo de educador para juntarla solo con perros tranquilos y compatibles. Volvió feliz y con el rabo alto.</p></blockquote><p class="who">Sonia T.</p></article>
+      <article class="rv"><h3>Nos mantienen informados con fotos</h3><blockquote><p>Es genial estar fuera y recibir fotos de tu compañero jugando y pasándoselo bien en el parque. Te permite disfrutar de tus vacaciones sin remordimientos ni preocupaciones.</p></blockquote><p class="who">Daniel P.</p></article>
+      <article class="rv"><h3>Higiene de diez y vuelve impecable</h3><blockquote><p>Las instalaciones se ven superlimpias y el suelo de azulejo se nota que lo desinfectan a diario. Además, aproveché el servicio de peluquería y me lo entregaron bañado, cepillado y oliendo de maravilla.</p></blockquote><p class="who">Nuria B.</p></article>
+      <article class="rv"><h3>Ideal para familias con varios perros</h3><blockquote><p>Dejamos a nuestros dos labradores juntos en una de las caneras dobles. El espacio es perfecto para que no pierdan sus rutinas de estar juntos y el descuento por el segundo perro nos vino genial.</p></blockquote><p class="who">Familia Roca</p></article>
+      <article class="rv"><h3>Un trato humano que marca la diferencia</h3><blockquote><p>Se nota cuando un negocio es familiar y no una franquicia fría. El trato de Toni y todo el equipo es supercercano, te escuchan y se adaptan a las manías que pueda tener tu perro.</p></blockquote><p class="who">Albert F.</p></article>
+      <article class="rv"><h3>Perfecto para perros con mucha energía</h3><blockquote><p>Tengo un pastor alemán joven que necesita quemar mucha energía. El sistema de tres paseos diarios en esos parques tan grandes rodeados de bosque le vino de lujo. Volvió cansado y muy equilibrado.</p></blockquote><p class="who">Jordi L.</p></article>
+      <article class="rv"><h3>La mejor garantía legal y sanitaria</h3><blockquote><p>Buscaba un centro totalmente legal y que cumpliera las normativas de núcleo zoológico. Can Bages lo cumple todo de manera impecable, lo que te da una tranquilidad administrativa y sanitaria total.</p></blockquote><p class="who">Miguel A.</p></article>
+      <article class="rv"><h3>Mi perro entra moviendo la cola</h3><blockquote><p>El mejor indicador de que un sitio es bueno es la reacción de tu mascota. El mío ve a Toni y se vuelve loco de alegría, entra corriendo sin mirar atrás. Esa es mi mejor reseña.</p></blockquote><p class="who">Paula V.</p></article>
+      <article class="rv"><h3>Profesionales con criterio y honestidad</h3><blockquote><p>Te explican las cosas claras, desde los horarios hasta los requisitos de las vacunas. Se agradece la honestidad de un centro con tanta experiencia que no te vende humo, sino cuidado real.</p></blockquote><p class="who">Ramón J.</p></article>
+  </div>
+</section>
+
 <section class="sec-tight">
   <div class="marquee" aria-hidden="true"><div class="marquee-in">
     <span>Residencia</span><span class="dot">●</span><span>Peluquería</span><span class="dot">●</span><span>Educación canina</span><span class="dot">●</span><span>Castellar del Vallès</span><span class="dot">●</span>
@@ -129,14 +172,16 @@
     <p class="lede" data-lines>Cada servicio tiene su página con todos los detalles.</p>
   </div>
   <ul class="explore">
-    <li><a href="residencia.html" data-label="Residencia"><span class="big">Residencia</span><p>Instalaciones, requisitos, horarios y consejos.</p></a></li>
+    <li><a href="residencia.html" data-label="Residencia"><span class="big">Residencia</span><p>Instalaciones y lo que incluye cada día.</p></a></li>
+    <li><a href="requisitos.html" data-label="Requisitos"><span class="big">Requisitos</span><p>Vacunas, horarios, medicación y consejos.</p></a></li>
     <li><a href="tarifas.html" data-label="Tarifas"><span class="big">Tarifas</span><p>Precios por día, descuentos y formas de pago.</p></a></li>
     <li><a href="peluqueria.html" data-label="Peluquería"><span class="big">Peluquería</span><p>Baño, cepillado y corte según su raza.</p></a></li>
     <li><a href="educacion.html" data-label="Educación"><span class="big">Educación</span><p>Cachorros, obediencia y corrección de conductas.</p></a></li>
+    <li><a href="preguntas.html" data-label="Preguntas"><span class="big">Preguntas</span><p>Las dudas más habituales, resueltas.</p></a></li>
     <li><a href="contacto.html" data-label="Contacto"><span class="big">Contacto</span><p>Teléfonos, correo y cómo llegar.</p></a></li>
   </ul>
   <div class="peek" aria-hidden="true">
-    <img loading="lazy" decoding="async" src="img/nave-habitaciones.jpg" alt=""><img loading="lazy" decoding="async" src="img/dos-huskies.jpg" alt=""><img loading="lazy" decoding="async" src="img/peluqueria-secado.jpg" alt=""><img loading="lazy" decoding="async" src="img/educacion-agility-salto.jpg" alt=""><img loading="lazy" decoding="async" src="img/furgoneta-recogida.jpg" alt="">
+    <img loading="lazy" decoding="async" src="img/nave-habitaciones.jpg" alt=""><img loading="lazy" decoding="async" src="img/patio-vallado.jpg" alt=""><img loading="lazy" decoding="async" src="img/dos-huskies.jpg" alt=""><img loading="lazy" decoding="async" src="img/peluqueria-secado.jpg" alt=""><img loading="lazy" decoding="async" src="img/educacion-agility-salto.jpg" alt=""><img loading="lazy" decoding="async" src="img/perros-tumbados.jpg" alt=""><img loading="lazy" decoding="async" src="img/furgoneta-recogida.jpg" alt="">
   </div>
 </section>
 
@@ -149,7 +194,9 @@
 <footer class="foot">
   <div class="foot-grid">
     <div><h3>La residencia</h3><ul>
-      <li><a href="residencia.html" data-label="Residencia">Instalaciones y requisitos</a></li>
+      <li><a href="residencia.html" data-label="Residencia">Instalaciones</a></li>
+      <li><a href="requisitos.html" data-label="Requisitos">Requisitos y horarios</a></li>
+      <li><a href="preguntas.html" data-label="Preguntas">Preguntas frecuentes</a></li>
       <li><a href="tarifas.html" data-label="Tarifas">Tarifas y formas de pago</a></li>
       <li><a href="reservar.html" data-label="Reservar">Reservar plaza</a></li></ul></div>
     <div><h3>Servicios</h3><ul>
@@ -169,12 +216,13 @@
   <a class="btn btn-fill" href="reservar.html" data-label="Reservar">Reservar</a>
 </div>
 
-<script src="js/vendor/gsap.min.js?v=202612190951" defer></script>
-<script src="js/vendor/ScrollTrigger.min.js?v=202612190951" defer></script>
-<script src="js/vendor/SplitText.min.js?v=202612190951" defer></script>
-<script src="js/vendor/ScrambleTextPlugin.min.js?v=202612190951" defer></script>
-<script src="js/vendor/lenis.min.js?v=202612190951" defer></script>
-<script src="js/meadow.js?v=202612190951" defer></script>
-<script src="js/site.js?v=202612190951" defer></script>
+<script src="js/vendor/gsap.min.js?v=202612191022" defer></script>
+<script src="js/vendor/ScrollTrigger.min.js?v=202612191022" defer></script>
+<script src="js/vendor/SplitText.min.js?v=202612191022" defer></script>
+<script src="js/vendor/ScrambleTextPlugin.min.js?v=202612191022" defer></script>
+<script src="js/vendor/lenis.min.js?v=202612191022" defer></script>
+<script src="js/sound.js?v=202612191022" defer></script>
+<script type="module" src="js/valley.js?v=202612191022"></script>
+<script src="js/site.js?v=202612191022" defer></script>
 </body>
 </html>
