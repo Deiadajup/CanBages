@@ -18,11 +18,11 @@ function start() {
   probe?.getExtension('WEBGL_lose_context')?.loseContext();
   // Sin tarjeta gráfica se usa una versión ligera de la escena
   let renderer;
-  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: !small && !softGPU, powerPreference: 'high-performance' }); }
+  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: !softGPU, powerPreference: 'high-performance' }); }
   catch (e) { return; }
   const qParam = +(new URLSearchParams(location.search).get('q') || 0);
-  let quality = qParam || (softGPU ? .3 : small ? .85 : 1);
-  const maxDpr = Math.min(devicePixelRatio || 1, small ? 1.6 : 1.8);
+  let quality = qParam || 1;   // resolución completa: solo baja si el ordenador no llega
+  const maxDpr = Math.min(devicePixelRatio || 1, 2);
   renderer.setPixelRatio(maxDpr * quality);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -334,22 +334,23 @@ function start() {
     if (samples.length < 12) return;
     const ms = samples.sort((a, b) => a - b)[6]; samples = [];
     // Va sobrado: más hierba
-    if (ms < 20 && !frameGap && bladeGeo.instanceCount < BLADES) {
+    const slow = softGPU ? 72 : 26, fast = softGPU ? 44 : 19;   // umbrales en ms por fotograma
+    if (ms < fast && !frameGap && bladeGeo.instanceCount < BLADES) {
       bladeGeo.instanceCount = Math.min(BLADES, Math.round(bladeGeo.instanceCount * 1.35));
       grassU.uWide.value = Math.max(1, Math.min(2.6, Math.sqrt(BLADES / bladeGeo.instanceCount) * (softGPU ? .65 : 1)));
       return;
     }
-    if (ms > 24 && steps >= 5) {
+    if (ms > slow && steps >= 5) {
       const cost = ms - frameGap;        // lo que tarda de verdad cada fotograma
       if (cost > 380) { renderer.setAnimationLoop(null); hero.classList.remove('gl-on'); hero.classList.add('gl-still'); visible = false; return; }
       if (cost > 45) frameGap = Math.min(350, Math.max(90, cost * 1.8));   // deja respirar al resto de la página
     }
-    if (ms > 24 && steps < 5) {
+    if (ms > slow && steps < 5) {
       steps++;
       if (renderer.shadowMap.enabled) { renderer.shadowMap.enabled = false; sun.castShadow = false; scene.traverse(o => { if (o.material) o.material.needsUpdate = true; }); }
-      else { quality = Math.max(.32, quality * .78); renderer.setPixelRatio(maxDpr * quality); resize();
-        bladeGeo.instanceCount = Math.max(5000, Math.round(bladeGeo.instanceCount * .7));
-        grassU.uWide.value = Math.min(2.6, Math.sqrt(BLADES / bladeGeo.instanceCount)); }
+      else if (bladeGeo.instanceCount > 3000) { bladeGeo.instanceCount = Math.max(3000, Math.round(bladeGeo.instanceCount * .7));
+        grassU.uWide.value = Math.min(2.6, Math.sqrt(BLADES / bladeGeo.instanceCount) * (softGPU ? .65 : 1)); }
+      else { quality = Math.max(.6, quality * .85); renderer.setPixelRatio(maxDpr * quality); resize(); }
     }
   }
 
