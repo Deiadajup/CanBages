@@ -163,7 +163,7 @@ PAGES["index.html"] = ("Inicio",
       <input type="range" min="0" max="100" value="60" aria-label="Volumen">
     </div>
   </div>
-  <div class="hero-media grain"><img src="img/portada-perro-cesped.jpg" alt="Perro revolcándose feliz en el césped de la finca" fetchpriority="high"></div>
+  <div class="hero-media"><img src="img/valle.jpg" alt="Valle con una casa con chimenea y perros jugando en la hierba" fetchpriority="high"></div>
   <p class="hero-tag">Residencia canina familiar<br>Castellar del Vallès · Desde 1992</p>
   <h1 class="mega hero-title" data-chars>Can Bages</h1>
   <div class="hero-foot">

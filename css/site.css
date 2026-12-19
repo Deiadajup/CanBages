@@ -465,3 +465,11 @@ input[type=date]{color-scheme:dark}
 .hero.gl-on .hero-title{justify-content:flex-start;align-items:flex-start;text-align:left;padding:150px var(--g) 0;font-size:clamp(4rem,11.5vw,13rem);transform-origin:0 0}
 .hero.gl-on .hero-tag{top:96px}
 @media (max-width:700px){.hero.gl-on .hero-title{padding-top:250px;font-size:19vw}}
+
+/* Imagen fija del valle (sin tarjeta gráfica o sin WebGL) */
+.hero.gl-still .meadow{display:none}
+.hero.gl-still .hero-media,.hero:not(.gl-on) .hero-media{clip-path:none!important}
+.hero.gl-still .hero-media img,.hero:not(.gl-on) .hero-media img{object-position:50% 50%;animation:still-zoom 40s ease-in-out infinite alternate}
+.hero.gl-still .hero-title,.hero:not(.gl-on) .hero-title{justify-content:flex-start;align-items:flex-start;text-align:left;padding:150px var(--g) 0;font-size:clamp(4rem,11.5vw,13rem)}
+@keyframes still-zoom{from{transform:scale(1.02)}to{transform:scale(1.12) translate(-1.5%,1%)}}
+@media (max-width:700px){.hero.gl-still .hero-title,.hero:not(.gl-on) .hero-title{padding-top:250px;font-size:19vw}}

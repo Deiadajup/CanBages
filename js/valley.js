@@ -13,8 +13,11 @@ function start() {
   // ¿Dibuja el navegador sin tarjeta gráfica? Se mira antes de crear la escena
   const probe = document.createElement('canvas').getContext('webgl2');
   const dbg = probe && probe.getExtension('WEBGL_debug_renderer_info');
-  const softGPU = /SwiftShader|Basic Render|llvmpipe|softpipe|Software/i.test(dbg ? probe.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : '');
+  const forceHQ = /[?&]hq=1/.test(location.search);   // solo para generar la imagen fija del valle
+  const softGPU = !forceHQ && /SwiftShader|Basic Render|llvmpipe|softpipe|Software/i.test(dbg ? probe.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : '');
   probe?.getExtension('WEBGL_lose_context')?.loseContext();
+  // Sin tarjeta gráfica la escena no puede ir fluida: se muestra la imagen fija del valle
+  if (softGPU) { hero.classList.add('gl-still'); return; }
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: !small && !softGPU, powerPreference: 'high-performance' }); }
   catch (e) { return; }
@@ -69,7 +72,7 @@ function start() {
   scene.add(sky);
 
   /* ---------- Luz ---------- */
-  scene.add(new THREE.HemisphereLight('#f3e3bb', '#2c3b22', 1.15));
+  scene.add(new THREE.HemisphereLight('#f3e3bb', '#4a5a34', 1.35));
   const sun = new THREE.DirectionalLight('#ffd9a0', 2.4);
   sun.position.copy(SUN_DIR).multiplyScalar(60).add(new THREE.Vector3(0, 20, 0));
   sun.castShadow = renderer.shadowMap.enabled;
@@ -165,8 +168,8 @@ function start() {
   const pine2 = new THREE.ConeGeometry(.78, 2, 7); pine2.translate(0, 3.6, 0);
   const trunkGeo = new THREE.CylinderGeometry(.14, .2, 1.4, 6); trunkGeo.translate(0, .7, 0);
   const roundGeo = new THREE.IcosahedronGeometry(1.5, 1); roundGeo.translate(0, 2.6, 0);
-  const matPine = new Mat({ color: '#2f4a2c', flatShading: true });
-  const matRound = new Mat({ color: '#4d6a35', flatShading: true });
+  const matPine = new Mat({ color: '#3a5a34', flatShading: true });
+  const matRound = new Mat({ color: '#ffffff', flatShading: true });   // el color va en cada árbol
   const matTrunk = new Mat({ color: '#5a4330' });
   const spots = [];
   for (let i = 0; i < 900 && spots.length < (softGPU ? 70 : 260); i++) {
@@ -184,7 +187,7 @@ function start() {
   spots.forEach(([x, z, sc, isPine], i) => {
     v3.set(x, height(x, z) - .1, z); s3.set(sc, sc * (.9 + Math.random() * .3), sc); q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.random() * 6);
     m4.compose(v3, q, s3); tr.setMatrixAt(i, m4);
-    if (isPine) { pA.setMatrixAt(ip, m4); pB.setMatrixAt(ip++, m4); } else { rA.setMatrixAt(ir, m4); rA.setColorAt(ir++, tmp.set('#4d6a35').offsetHSL((Math.random() - .5) * .04, 0, (Math.random() - .5) * .08)); }
+    if (isPine) { pA.setMatrixAt(ip, m4); pB.setMatrixAt(ip++, m4); } else { rA.setMatrixAt(ir, m4); rA.setColorAt(ir++, tmp.set(['#56743a', '#6b8240', '#4a6a3a', '#7a8a45'][ir % 4]).offsetHSL((Math.random() - .5) * .03, 0, (Math.random() - .5) * .06)); }
   });
   [pA, pB, rA, tr].forEach(m => { m.castShadow = renderer.shadowMap.enabled; m.receiveShadow = true; scene.add(m); });
 
@@ -329,12 +332,13 @@ function start() {
 
   let frameGap = 0, sinceDraw = 1e9;   // en ordenadores muy lentos se dibuja menos veces por segundo
   function adapt(now) {
+    if (forceHQ) return;
     if (last) samples.push(now - last); last = now;
     if (samples.length < 12) return;
     const ms = samples.sort((a, b) => a - b)[6]; samples = [];
     if (ms > 24 && steps >= 5) {
       const cost = ms - frameGap;        // lo que tarda de verdad cada fotograma
-      if (cost > 380) { renderer.setAnimationLoop(null); hero.classList.replace('gl-on', 'gl-fail'); visible = false; return; }
+      if (cost > 380) { renderer.setAnimationLoop(null); hero.classList.replace('gl-on', 'gl-still'); visible = false; return; }
       if (cost > 45) frameGap = Math.min(350, Math.max(90, cost * 1.8));   // deja respirar al resto de la página
     }
     if (ms > 24 && steps < 5) {
