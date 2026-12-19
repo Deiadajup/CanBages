@@ -10,17 +10,20 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const small = Math.min(innerWidth, innerHeight) < 700 || matchMedia('(pointer: coarse)').matches;
 
 function start() {
+  // ¿Dibuja el navegador sin tarjeta gráfica? Se mira antes de crear la escena
+  const probe = document.createElement('canvas').getContext('webgl2');
+  const dbg = probe && probe.getExtension('WEBGL_debug_renderer_info');
+  const softGPU = /SwiftShader|Basic Render|llvmpipe|softpipe|Software/i.test(dbg ? probe.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : '');
+  probe?.getExtension('WEBGL_lose_context')?.loseContext();
   let renderer;
-  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: !small, powerPreference: 'high-performance' }); }
+  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: !small && !softGPU, powerPreference: 'high-performance' }); }
   catch (e) { return; }
-  const gl = renderer.getContext();
-  const dbg = gl.getExtension('WEBGL_debug_renderer_info');
-  const softGPU = /SwiftShader|Basic Render|llvmpipe|softpipe|Software/i.test(dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : '');
-  let quality = softGPU ? .42 : small ? .85 : 1;
+  let quality = softGPU ? .34 : small ? .85 : 1;
   const maxDpr = Math.min(devicePixelRatio || 1, small ? 1.6 : 1.8);
   renderer.setPixelRatio(maxDpr * quality);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  const Mat = softGPU ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial;   // más ligero sin tarjeta gráfica
   renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = !softGPU && !small;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -49,7 +52,7 @@ function start() {
 
   /* ---------- Cielo ---------- */
   const SUN_DIR = new THREE.Vector3(-.55, .16, -1).normalize();
-  const sky = new THREE.Mesh(new THREE.SphereGeometry(300, 32, 16), new THREE.ShaderMaterial({
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(300, softGPU ? 16 : 32, softGPU ? 8 : 16), new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
     uniforms: { uSun: { value: SUN_DIR } },
     vertexShader: `varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
@@ -76,7 +79,7 @@ function start() {
   sun.target.position.set(2, 0, -6); scene.add(sun, sun.target);
 
   /* ---------- Terreno ---------- */
-  const tg = new THREE.PlaneGeometry(240, 240, softGPU ? 90 : 180, softGPU ? 90 : 180); tg.rotateX(-Math.PI / 2);
+  const tg = new THREE.PlaneGeometry(240, 240, softGPU ? 64 : 180, softGPU ? 64 : 180); tg.rotateX(-Math.PI / 2);
   const pos = tg.attributes.position, col = new Float32Array(pos.count * 3);
   const cGrass = new THREE.Color('#5d7a3e'), cDeep = new THREE.Color('#33482a'), cDry = new THREE.Color('#a89a5c'), cPath = new THREE.Color('#9c8a62'), tmp = new THREE.Color();
   const pathX = z => 1.2 + Math.sin(z * .12) * 1.6 + (z < -6 ? (HOUSE.x - 1.2) * sstep(-6, -12, z) : 0);
@@ -88,11 +91,11 @@ function start() {
     col.set([tmp.r, tmp.g, tmp.b], i * 3);
   }
   tg.setAttribute('color', new THREE.BufferAttribute(col, 3)); tg.computeVertexNormals();
-  const terrain = new THREE.Mesh(tg, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 }));
+  const terrain = new THREE.Mesh(tg, new Mat({ vertexColors: true }));
   terrain.receiveShadow = true; scene.add(terrain);
 
   /* ---------- Hierba ---------- */
-  const BLADES = softGPU ? 9000 : small ? 26000 : 75000;
+  const BLADES = softGPU ? 4500 : small ? 26000 : 75000;
   const bladeGeo = new THREE.InstancedBufferGeometry();
   const bv = [], segs = 4; for (let i = 0; i <= segs; i++) { const y = i / segs; bv.push(-.5, y, 0, .5, y, 0); }
   const bi = []; for (let i = 0; i < segs; i++) { const a = i * 2; bi.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
@@ -145,9 +148,9 @@ function start() {
   grass.frustumCulled = false; scene.add(grass);
 
   /* ---------- Flores ---------- */
-  const FL = softGPU ? 500 : 2200;
+  const FL = softGPU ? 250 : 2200;
   const flowerGeo = new THREE.IcosahedronGeometry(.07, 0);
-  const flowers = new THREE.InstancedMesh(flowerGeo, new THREE.MeshStandardMaterial({ roughness: .8 }), FL);
+  const flowers = new THREE.InstancedMesh(flowerGeo, new Mat(), FL);
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v3 = new THREE.Vector3(), s3 = new THREE.Vector3();
   const fcols = ['#f3ead0', '#e8c868', '#d9a5b8', '#f1f1ea', '#c9b0e0'].map(c => new THREE.Color(c));
   for (let i = 0; i < FL; i++) {
@@ -162,11 +165,11 @@ function start() {
   const pine2 = new THREE.ConeGeometry(.78, 2, 7); pine2.translate(0, 3.6, 0);
   const trunkGeo = new THREE.CylinderGeometry(.14, .2, 1.4, 6); trunkGeo.translate(0, .7, 0);
   const roundGeo = new THREE.IcosahedronGeometry(1.5, 1); roundGeo.translate(0, 2.6, 0);
-  const matPine = new THREE.MeshStandardMaterial({ color: '#2f4a2c', roughness: 1, flatShading: true });
-  const matRound = new THREE.MeshStandardMaterial({ color: '#4d6a35', roughness: 1, flatShading: true });
-  const matTrunk = new THREE.MeshStandardMaterial({ color: '#5a4330', roughness: 1 });
+  const matPine = new Mat({ color: '#2f4a2c', flatShading: true });
+  const matRound = new Mat({ color: '#4d6a35', flatShading: true });
+  const matTrunk = new Mat({ color: '#5a4330' });
   const spots = [];
-  for (let i = 0; i < 900 && spots.length < (softGPU ? 120 : 260); i++) {
+  for (let i = 0; i < 900 && spots.length < (softGPU ? 70 : 260); i++) {
     const x = (Math.random() * 2 - 1) * 95, z = 10 - Math.random() * 120;
     if (Math.abs(x) < 11 && z > -26) continue;
     if (Math.hypot(x - HOUSE.x, z - HOUSE.z) < 9) continue;
@@ -187,11 +190,11 @@ function start() {
 
   /* ---------- Casa con chimenea ---------- */
   const house = new THREE.Group(); house.position.copy(HOUSE); house.rotation.y = -.45; scene.add(house);
-  const wallM = new THREE.MeshStandardMaterial({ color: '#e8dcc2', roughness: .95 });
-  const stoneM = new THREE.MeshStandardMaterial({ color: '#a59a86', roughness: 1, flatShading: true });
-  const roofM = new THREE.MeshStandardMaterial({ color: '#7a3f2a', roughness: .9, flatShading: true });
-  const woodM = new THREE.MeshStandardMaterial({ color: '#5b3f2a', roughness: .9 });
-  const winM = new THREE.MeshStandardMaterial({ color: '#ffd48a', emissive: '#ffb347', emissiveIntensity: 1.4 });
+  const wallM = new Mat({ color: '#e8dcc2' });
+  const stoneM = new Mat({ color: '#a59a86', flatShading: true });
+  const roofM = new Mat({ color: '#7a3f2a', flatShading: true });
+  const woodM = new Mat({ color: '#5b3f2a' });
+  const winM = new Mat({ color: '#ffd48a', emissive: '#ffb347', emissiveIntensity: 1.4 });
   const add = (g, m, x, y, z, ry = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.rotation.y = ry; o.castShadow = o.receiveShadow = true; house.add(o); return o; };
   add(new THREE.BoxGeometry(6.4, .5, 4.8), stoneM, 0, .25, 0);
   add(new THREE.BoxGeometry(6, 2.8, 4.4), wallM, 0, 1.9, 0);
@@ -206,7 +209,7 @@ function start() {
   // Valla de madera
   for (let i = 0; i < 9; i++) add(new THREE.BoxGeometry(.12, .9, .12), woodM, -4 + i * 1.1, .45, 4.2);
   add(new THREE.BoxGeometry(9, .1, .08), woodM, .4, .75, 4.2); add(new THREE.BoxGeometry(9, .1, .08), woodM, .4, .4, 4.2);
-  const glow = new THREE.PointLight('#ffb35a', 6, 9, 2); glow.position.set(0, 2.2, 3.2); house.add(glow);
+  if (!softGPU) { const glow = new THREE.PointLight('#ffb35a', 6, 9, 2); glow.position.set(0, 2.2, 3.2); house.add(glow); }
 
   /* Humo de la chimenea */
   const smokeTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
@@ -215,9 +218,9 @@ function start() {
   house.updateMatrixWorld(true);
   const chimneyTop = new THREE.Vector3(1.8, 6.1, -.9); house.localToWorld(chimneyTop);
   const puffs = [];
-  for (let i = 0; i < 26; i++) {
+  for (let i = 0; i < (softGPU ? 10 : 26); i++) {
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex, color: '#d9d4c8', transparent: true, depthWrite: false, opacity: 0 }));
-    sp.userData.t = i / 26; scene.add(sp); puffs.push(sp);
+    sp.userData.t = i / (softGPU ? 10 : 26); scene.add(sp); puffs.push(sp);
   }
 
   /* ---------- Perros ---------- */
@@ -229,7 +232,7 @@ function start() {
     { name: 'marron', coat: '#7a4a2a', belly: '#a06a40', ear: '#5c3620', size: .9, speed: 3.6 },
   ];
   const dogs = [];
-  const mat = c => new THREE.MeshStandardMaterial({ color: c, roughness: .85, flatShading: true });
+  const mat = c => new Mat({ color: c, flatShading: true });
   const black = mat('#0c0c0c'), tongueM = mat('#d96a72');
   function makeDog(d) {
     const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
@@ -324,10 +327,16 @@ function start() {
   const tmpV = new THREE.Vector3(), camXZ = new THREE.Vector2();
   const lerpAng = (a, b, t) => { let d = ((b - a + Math.PI) % (Math.PI * 2)) - Math.PI; if (d < -Math.PI) d += Math.PI * 2; return a + d * t; };
 
+  let frameGap = 0, sinceDraw = 1e9;   // en ordenadores muy lentos se dibuja menos veces por segundo
   function adapt(now) {
     if (last) samples.push(now - last); last = now;
-    if (samples.length < 40) return;
-    const ms = samples.sort((a, b) => a - b)[20]; samples = [];
+    if (samples.length < 12) return;
+    const ms = samples.sort((a, b) => a - b)[6]; samples = [];
+    if (ms > 24 && steps >= 5) {
+      const cost = ms - frameGap;        // lo que tarda de verdad cada fotograma
+      if (cost > 380) { renderer.setAnimationLoop(null); hero.classList.replace('gl-on', 'gl-fail'); visible = false; return; }
+      if (cost > 45) frameGap = Math.min(350, Math.max(90, cost * 1.8));   // deja respirar al resto de la página
+    }
     if (ms > 24 && steps < 5) {
       steps++;
       if (renderer.shadowMap.enabled) { renderer.shadowMap.enabled = false; sun.castShadow = false; scene.traverse(o => { if (o.material) o.material.needsUpdate = true; }); }
@@ -338,6 +347,7 @@ function start() {
   }
 
   function loop(now) {
+    if (frameGap) { sinceDraw += now - (loop.prev || now); loop.prev = now; if (sinceDraw < frameGap) return; sinceDraw = 0; }
     adapt(now); pointerWork(now);
     const dt = Math.min(.05, clock.getDelta()), t = clock.elapsedTime * (reduce ? .6 : 1);
     grassU.uTime.value = t;
