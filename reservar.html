@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reservar plaza · Can Bages</title>
+<meta name="description" content="Reserva plaza para tu perro en la residencia canina Can Bages.">
+<meta name="theme-color" content="#1d3328">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Reservar plaza · Can Bages">
+<meta property="og:description" content="Reserva plaza para tu perro en la residencia canina Can Bages.">
+<meta property="og:image" content="https://canbages.com/img/portada-perro-cesped.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d3328'/%3E%3Ctext x='32' y='44' font-family='Arial Black,Arial' font-weight='900' font-size='30' text-anchor='middle' fill='%23dcc68e'%3ECB%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body data-page="Reservar">
+<a class="skip" href="#main">Saltar al contenido</a>
+<div id="curtain" aria-hidden="true"><div class="label"><span>Reservar</span></div><div class="count"></div><div class="bar"></div></div>
+
+<header class="top">
+  <a class="logo" href="index.html" data-label="Inicio">Can Bages</a>
+  <ul class="menu">
+      <li><a href="residencia.html" data-label="Residencia">Residencia</a></li>
+      <li><a href="tarifas.html" data-label="Tarifas">Tarifas</a></li>
+      <li><a href="peluqueria.html" data-label="Peluquería">Peluquería</a></li>
+      <li><a href="educacion.html" data-label="Educación">Educación</a></li>
+      <li><a href="contacto.html" data-label="Contacto">Contacto</a></li>
+  </ul>
+  <a class="btn btn-fill" href="reservar.html" data-label="Reservar">Reservar plaza</a>
+  <button class="burger" type="button" aria-expanded="false" aria-controls="drawer">Menú</button>
+</header>
+
+<nav class="drawer" id="drawer" aria-label="Menú">
+  <button class="close" type="button">Cerrar</button>
+  <ul>
+      <li><a class="big" href="index.html" data-label="Inicio">Inicio</a></li>
+      <li><a class="big" href="residencia.html" data-label="Residencia">Residencia</a></li>
+      <li><a class="big" href="tarifas.html" data-label="Tarifas">Tarifas</a></li>
+      <li><a class="big" href="peluqueria.html" data-label="Peluquería">Peluquería</a></li>
+      <li><a class="big" href="educacion.html" data-label="Educación">Educación</a></li>
+      <li><a class="big" href="contacto.html" data-label="Contacto">Contacto</a></li>
+      <li><a class="big straw" href="reservar.html" data-label="Reservar">Reservar plaza</a></li>
+  </ul>
+  <p>93 714 54 48 · 610 210 824<br>info@canbages.com</p>
+</nav>
+<main id="main">
+<section class="phero grain">
+  <div class="pmedia"><img src="img/perro-negro-lengua.jpg" alt="Perro negro con la lengua fuera mirando a cámara" style="object-position:50% 25%"></div>
+  <div class="phero-in">
+    <p class="crumb">Reservar plaza</p>
+    <h1 class="mega" data-chars>Reserva su plaza</h1>
+    <p class="lede" data-lines>Rellena el formulario y te confirmamos la plaza. El mensaje se prepara en tu correo o en WhatsApp y lo envías tú.</p>
+  </div>
+</section>
+
+<section class="sec on-dark">
+  <div class="two" style="grid-template-columns:minmax(0,7fr) minmax(0,4fr)">
+    <form class="form" id="form" novalidate>
+      <fieldset>
+        <legend>Propietario</legend>
+        <div class="row">
+          <div class="field"><label for="nombre">Nombre *</label><input id="nombre" autocomplete="given-name" required></div>
+          <div class="field"><label for="apellidos">Apellidos *</label><input id="apellidos" autocomplete="family-name" required></div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="dni">DNI o NIE *</label><input id="dni" autocomplete="off" required pattern="^([XYZxyz]\d{7}|\d{8})[A-Za-z]$" title="8 números y una letra, o X/Y/Z, 7 números y una letra"></div>
+          <div class="field"><label for="tel">Teléfono *</label><input id="tel" type="tel" autocomplete="tel" required></div>
+        </div>
+        <div class="field"><label for="domicilio">Domicilio</label><input id="domicilio" autocomplete="street-address"></div>
+        <div class="row3">
+          <div class="field"><label for="localidad">Localidad</label><input id="localidad" autocomplete="address-level2"></div>
+          <div class="field"><label for="provincia">Provincia</label><input id="provincia" autocomplete="address-level1"></div>
+          <div class="field"><label for="cp">Código postal</label><input id="cp" inputmode="numeric" autocomplete="postal-code" pattern="\d{5}" title="5 números"></div>
+        </div>
+        <div class="field"><label for="email">Correo electrónico</label><input id="email" type="email" autocomplete="email"></div>
+      </fieldset>
+      <div id="dogs" style="display:grid;gap:22px"></div>
+      <button class="add" type="button" id="adddog">Añadir otro perro</button>
+      <fieldset>
+        <legend>Fechas</legend>
+        <div class="row">
+          <div class="field"><label for="entrada">Entrada *</label><input id="entrada" type="date" required></div>
+          <div class="field"><label for="salida">Salida *</label><input id="salida" type="date" required></div>
+        </div>
+        <div class="chk"><input id="recogida" type="checkbox"><label for="recogida">Necesito recogida y entrega a domicilio</label></div>
+      </fieldset>
+      <div class="chk"><input id="rgpd" type="checkbox" required><label for="rgpd">He leído la información sobre protección de datos y acepto que Can Bages use mis datos para gestionar la reserva. *</label></div>
+      <details class="legal">
+        <summary>Información sobre protección de datos</summary>
+        <p style="margin-top:10px"><strong>Responsable:</strong> Residencia Canina Can Bages. <strong>Finalidad:</strong> gestionar tu reserva y la estancia de tu perro. <strong>Legitimación:</strong> tu consentimiento y la prestación del servicio. <strong>Destinatarios:</strong> no se ceden datos a terceros salvo obligación legal. <strong>Derechos:</strong> puedes acceder, rectificar y suprimir tus datos escribiendo a info@canbages.com.</p>
+      </details>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <button class="btn btn-fill" type="submit" value="email">Enviar por correo</button>
+        <button class="btn" type="submit" value="whatsapp">Enviar por WhatsApp</button>
+      </div>
+      <p id="msg" role="status"></p>
+      <p class="legal" style="margin:0">Los campos con * son obligatorios.</p>
+    </form>
+    <aside style="align-self:start;position:sticky;top:100px">
+      <div class="block"><h3 class="mid straw">Temporada alta</h3><p>En julio, agosto, septiembre, Semana Santa y Navidad reserva con antelación: hay que dejar una paga y señal.</p></div>
+      <div class="block"><h3 class="mid straw">Antes de venir</h3><p>Revisa las vacunas que pedimos y los horarios de entrada y salida.</p><a class="btn" href="residencia.html" data-label="Residencia">Ver requisitos</a></div>
+      <div class="block"><h3 class="mid straw">Prefieres llamar</h3><p><a href="tel:+34937145448">93 714 54 48</a><br><a href="tel:+34610210824">610 210 824</a></p></div>
+    </aside>
+  </div>
+</section>
+</main>
+<footer class="foot">
+  <div class="foot-grid">
+    <div><h3>La residencia</h3><ul>
+      <li><a href="residencia.html" data-label="Residencia">Instalaciones y requisitos</a></li>
+      <li><a href="tarifas.html" data-label="Tarifas">Tarifas y formas de pago</a></li>
+      <li><a href="reservar.html" data-label="Reservar">Reservar plaza</a></li></ul></div>
+    <div><h3>Servicios</h3><ul>
+      <li><a href="peluqueria.html" data-label="Peluquería">Peluquería canina</a></li>
+      <li><a href="educacion.html" data-label="Educación">Educación canina</a></li></ul></div>
+    <div><h3>Contacto</h3><ul>
+      <li><a href="tel:+34937145448">93 714 54 48</a></li>
+      <li><a href="tel:+34610210824">610 210 824</a></li>
+      <li><a href="mailto:info@canbages.com">info@canbages.com</a></li></ul></div>
+    <div><h3>Dónde estamos</h3><p>Carretera C-1415a, km 30<br>Castellar del Vallès, Barcelona</p><p>Núcleo zoológico B2300081</p></div>
+  </div>
+  <p class="giant" aria-hidden="true">Can Bages</p>
+</footer>
+
+<div class="dock" aria-label="Contacto rápido">
+  <a class="btn" href="tel:+34937145448">Llamar</a>
+  <a class="btn btn-fill" href="reservar.html" data-label="Reservar">Reservar</a>
+</div>
+
+<script src="js/vendor/gsap.min.js" defer></script>
+<script src="js/vendor/ScrollTrigger.min.js" defer></script>
+<script src="js/vendor/SplitText.min.js" defer></script>
+<script src="js/vendor/ScrambleTextPlugin.min.js" defer></script>
+<script src="js/vendor/lenis.min.js" defer></script>
+<script src="js/site.js" defer></script>
+</body>
+</html>

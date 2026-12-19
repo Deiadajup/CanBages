@@ -27,16 +27,17 @@ Nueva web para **Can Bages**, una residencia canina y felina familiar fundada en
 
 ## 🐕 Qué es
 
-Una web informativa para clientes de la residencia, con estas secciones:
+Una web informativa de varias páginas, con animaciones al hacer scroll inspiradas en plantillas de Scrolltide:
 
-| Sección | Contenido |
-|---|---|
-| **Inicio** | Presentación rápida, llamada a la acción para reservar o llamar |
-| **Presentación** | Historia del centro, equipo veterinario, licencias |
-| **Residencia** | Instalaciones, peluquería, tarifas, reservas y formas de pago |
-| **Educación** | Cursos de educación canina |
-| **Álbum** | Galería de fotos |
-| **Contacto** | Teléfonos, correo y cómo llegar (Google Maps) |
+| Página | Archivo | Contenido |
+|---|---|---|
+| **Inicio** | `index.html` | Portada que se abre a pantalla completa, presentación, «El turno de noche», lo que nos hace diferentes (scroll horizontal) y accesos al resto |
+| **Residencia** | `residencia.html` | Instalaciones, requisitos de vacunación, horarios, medicación, dieta y consejos |
+| **Tarifas** | `tarifas.html` | Precio por día, descuentos, temporada alta y formas de pago |
+| **Peluquería** | `peluqueria.html` | Servicio de peluquería canina |
+| **Educación** | `educacion.html` | Baby-can, modalidades de obediencia y corrección de conductas |
+| **Reservar** | `reservar.html` | Formulario de reserva (correo o WhatsApp) con varios perros |
+| **Contacto** | `contacto.html` | Teléfonos, correo, dirección y mapa bajo demanda |
 
 ## 🌐 Infraestructura y despliegue
 
@@ -71,28 +72,32 @@ dig prueba.canbages.com +short        # Linux / macOS
 
 ## ⚙️ Características técnicas
 
-- **Sin frameworks ni dependencias.** Todo está en un único `index.html` de unos 20 KB (HTML, CSS y JavaScript). No carga fuentes ni librerías externas, así que es muy rápida.
-- **Navegación de una sola página (SPA)** con *routing* por hash (`#inicio`, `#res-tarifas`…) hecho con JavaScript puro; todo el script ocupa unas 30 líneas. Los enlaces se pueden compartir y los botones atrás/adelante del navegador funcionan.
-- **Diseño adaptable (responsive)** con CSS Grid, `auto-fit` y `clamp()` para que se vea bien en móvil, tablet y escritorio.
-- **Modo oscuro automático** según la preferencia del sistema (`prefers-color-scheme`), usando variables CSS.
-- **Formulario de reserva sin servidor.** Comprueba los campos obligatorios y prepara un correo con todos los datos, listo para enviar al centro (`mailto:`).
-- **Galería tolerante a fallos.** Las imágenes se cargan en diferido (`loading="lazy"`) y, si una foto no existe, se oculta sin romper el diseño.
-- **SEO y accesibilidad básicos:** `lang="es"`, meta descripción, textos alternativos en imágenes y enlaces `tel:` para llamar desde el móvil.
+- **Animaciones con [GSAP](https://gsap.com) 3.13** (ScrollTrigger, SplitText y ScrambleText) y **scroll suave con [Lenis](https://lenis.darkroom.engineering)**. Las librerías están copiadas en `js/vendor/`, así que la web no depende de ningún CDN.
+- **Efectos:** cortina animada entre páginas, imagen que se expande a pantalla completa, titulares letra a letra, texto que se ilumina palabra a palabra, texto que se descifra, contadores, fotos que se destapan con parallax, escena fijada que encoge la foto, scroll horizontal, tarjetas que se apilan, cinta de palabras que acelera con el scroll, foto que sigue al cursor y borde curvo que se aplana.
+- **Accesible:** si el sistema pide reducir el movimiento (`prefers-reduced-motion`), o si el JavaScript no carga, la web se muestra completa y sin animaciones.
+- **Tipografía variable** Archivo alojada en `fonts/`; algunas animaciones juegan con su eje de anchura.
+- **Formulario de reserva sin servidor:** valida los campos y prepara el mensaje para enviarlo por correo (`mailto:`) o por WhatsApp.
+- **Páginas generadas** con `_fuente/build.py`: la cabecera, el menú y el pie se escriben una sola vez. GitHub Pages no publica la carpeta `_fuente`.
 
 ## 📁 Estructura del repositorio
 
 ```
 CanBages/
-├── index.html      # La web completa (HTML + CSS + JS)
-├── CNAME           # Dominio personalizado para GitHub Pages
-├── docs/
-│   └── captura-inicio.png
+├── index.html, residencia.html, tarifas.html, peluqueria.html,
+│   educacion.html, reservar.html, contacto.html   # Páginas (generadas)
+├── css/site.css         # Estilos comunes
+├── js/site.js           # Navegación, animaciones y formulario
+├── js/vendor/           # GSAP y Lenis
+├── fonts/archivo.woff2  # Tipografía
+├── img/                 # Fotos
+├── _fuente/build.py     # Generador de las páginas
+├── CNAME                # Dominio personalizado para GitHub Pages
 └── README.md
 ```
 
 ## 💻 Ejecutarlo en local
 
-No hace falta instalar nada. Clona el repositorio y abre `index.html` en el navegador, o levanta un servidor local:
+Levanta un servidor local (abrir el archivo directamente no carga la tipografía). Para cambiar textos, edita `_fuente/build.py` y ejecuta `python3 _fuente/build.py`:
 
 ```bash
 git clone https://github.com/Deiadajup/CanBages.git
@@ -103,7 +108,7 @@ python -m http.server 8000
 
 ## 🚀 Próximos pasos
 
-- [ ] Subir las fotos reales del centro a la carpeta `img/` (la web ya está preparada para cargarlas).
+- [ ] Sustituir las fotos antiguas (500 px) por fotos y vídeos actuales del centro.
 - [ ] Convertir las imágenes a WebP para que pesen menos.
 - [ ] Enviar el formulario de reservas a un servicio (por ejemplo Formspree) en lugar de abrir el correo.
 - [ ] Añadir un *workflow* de GitHub Actions que valide el HTML y pase una auditoría de Lighthouse en cada *push*.
