@@ -67,13 +67,13 @@
     layout(location=0) in vec2 aPos;
     layout(location=1) in vec4 aInst;   // x(-1..1), z(0..FIELD), altura, ángulo
     layout(location=2) in float aRand;
-    uniform mat4 uProj, uView; uniform float uTime, uTravel, uField; uniform vec3 uMouse;
+    uniform mat4 uProj, uView; uniform float uTime, uTravel, uField, uWide; uniform vec3 uMouse;
     out float vH, vRand, vFog;
     void main(){
       float z = mod(aInst.y - uTravel, uField) + .35;
       float x = aInst.x * (1.2 + z*.95);
       float hgt = aInst.z * (1. + z*.012);
-      float ly = aPos.y, w = .055*(1. + z*.03);
+      float ly = aPos.y, w = .055*(1. + z*.03)*uWide;
       float wind = sin(uTime*1.25 + x*.32 + z*.21)*.32 + sin(uTime*2.6 + aRand*6.28)*.09 + .12;
       vec2 dir = vec2(1., .25);
       vec2 toM = vec2(x, z) - uMouse.xy; float dm = length(toM);
@@ -97,7 +97,7 @@
       c = mix(c, fogC, vFog*.85);
       o = vec4(c,1.);
     }`);
-  const gU = U(grassP, ['uProj', 'uView', 'uTime', 'uTravel', 'uField', 'uMouse']);
+  const gU = U(grassP, ['uProj', 'uView', 'uTime', 'uTravel', 'uField', 'uMouse', 'uWide']);
   const gVao = gl.createVertexArray(); gl.bindVertexArray(gVao);
   // Hoja: tira de triángulos estrecha que acaba en punta
   const seg = 5, blade = [];
@@ -210,6 +210,7 @@
     gl.uniformMatrix4fv(gU.uProj, false, proj); gl.uniformMatrix4fv(gU.uView, false, cam.m);
     gl.uniform1f(gU.uTime, t); gl.uniform1f(gU.uTravel, travel); gl.uniform1f(gU.uField, FIELD);
     gl.uniform3f(gU.uMouse, state.mx, state.my, state.mOn);
+    gl.uniform1f(gU.uWide, Math.min(3.2, Math.max(1, Math.sqrt(BLADES / drawCount) * .85)));
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (seg + 1) * 2, drawCount);
 
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE); gl.depthMask(false);
