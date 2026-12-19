@@ -20,7 +20,8 @@ function start() {
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: !small && !softGPU, powerPreference: 'high-performance' }); }
   catch (e) { return; }
-  let quality = softGPU ? .3 : small ? .85 : 1;
+  const qParam = +(new URLSearchParams(location.search).get('q') || 0);
+  let quality = qParam || (softGPU ? .3 : small ? .85 : 1);
   const maxDpr = Math.min(devicePixelRatio || 1, small ? 1.6 : 1.8);
   renderer.setPixelRatio(maxDpr * quality);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -280,10 +281,7 @@ function start() {
   }
   DOGS.forEach(makeDog);
 
-  /* ---------- Bocadillo «¡Guau!» ---------- */
-  const bubble = document.createElement('div'); bubble.className = 'woof'; bubble.setAttribute('aria-hidden', 'true'); bubble.textContent = '¡Guau!';
-  hero.appendChild(bubble);
-  const live = document.createElement('p'); live.className = 'sr'; live.setAttribute('aria-live', 'polite'); hero.appendChild(live);
+    const live = document.createElement('p'); live.className = 'sr'; live.setAttribute('aria-live', 'polite'); hero.appendChild(live);
 
   /* ---------- Interacción ---------- */
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), mouse = new THREE.Vector3();
@@ -331,7 +329,7 @@ function start() {
 
   let frameGap = 0, sinceDraw = 1e9;   // en ordenadores muy lentos se dibuja menos veces por segundo
   function adapt(now) {
-    if (forceHQ) return;
+    if (forceHQ || qParam) return;
     if (last) samples.push(now - last); last = now;
     if (samples.length < 12) return;
     const ms = samples.sort((a, b) => a - b)[6]; samples = [];
@@ -426,14 +424,6 @@ function start() {
       }
       g.position.set(d.pos.x, height(d.pos.x, d.pos.y), d.pos.y); g.rotation.y = d.yaw;
     });
-
-    // Bocadillo sobre el perro que ladra
-    const barking = dogs.find(d => d.state === 'sit' && d.woof > 0);
-    if (barking) {
-      barking.woof -= dt; barking.head.getWorldPosition(tmpV); tmpV.y += .7; tmpV.project(camera);
-      bubble.style.transform = `translate(${(tmpV.x * .5 + .5) * canvas.clientWidth}px, ${(-tmpV.y * .5 + .5) * canvas.clientHeight}px) translate(-50%,-100%)`;
-      bubble.classList.add('on');
-    } else bubble.classList.remove('on');
 
     renderer.render(scene, camera);
   }

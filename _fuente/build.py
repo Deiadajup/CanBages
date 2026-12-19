@@ -445,11 +445,12 @@ PAGES["reservar.html"] = ("Reservar",
   </div>
   <div class="calc-grid">
     <div class="calc-ctl">
-      <div class="calc-row"><label for="cdias" class="calc-l">Días de estancia</label><output id="cdias-o" for="cdias">7 días</output></div>
-      <input type="range" id="cdias" min="1" max="120" value="7" step="1" aria-describedby="ctotal-desc">
+      <div class="calc-row"><label for="cdias-n" class="calc-l">Días de estancia</label>
+        <div class="numbox"><input type="number" id="cdias-n" min="1" max="365" value="7" inputmode="numeric" aria-describedby="ctotal-desc"><span>días</span></div></div>
+      <input type="range" id="cdias" min="1" max="120" value="7" step="1" aria-label="Días de estancia (deslizar)">
       <div class="calc-scale" aria-hidden="true"><span>1</span><span>30</span><span>60</span><span>90</span><span>120</span></div>
       <div class="calc-row" style="margin-top:34px"><span class="calc-l" id="cperros-l">Perros</span>
-        <div class="stepper" role="group" aria-labelledby="cperros-l"><button type="button" id="cmenos" aria-label="Un perro menos">−</button><output id="cperros" aria-live="polite">1</output><button type="button" id="cmas" aria-label="Un perro más">+</button></div>
+        <div class="stepper" role="group" aria-labelledby="cperros-l"><button type="button" id="cmenos" aria-label="Un perro menos">−</button><input type="number" id="cperros" min="1" max="10" value="1" inputmode="numeric" aria-label="Número de perros"><button type="button" id="cmas" aria-label="Un perro más">+</button></div>
       </div>
       <div class="chk" style="margin-top:26px"><input id="crec" type="checkbox"><label for="crec">Recogida y entrega a domicilio</label></div>
     </div>

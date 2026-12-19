@@ -360,20 +360,23 @@
     });
   }
 
-  /* Calculadora de precio */
+  /* Calculadora de precio: barra, casillas para escribir y botones */
   function initCalc() {
     const box = $('#calcula'); if (!box) return;
-    const P1 = +box.dataset.p1, P2 = +box.dataset.p2;
-    const r = $('#cdias'), ro = $('#cdias-o'), dogsO = $('#cperros'), minus = $('#cmenos'), plus = $('#cmas'), rec = $('#crec');
+    const P1 = +box.dataset.p1, P2 = +box.dataset.p2, MAXD = 365, MAXP = 10;
+    const r = $('#cdias'), dn = $('#cdias-n'), dogsI = $('#cperros'), minus = $('#cmenos'), plus = $('#cmas'), rec = $('#crec');
     const tot = $('#ctotal'), des = $('#cdesglose'), nota = $('#cnota');
-    let dogs = 1, shown = 0;
+    let days = 7, dogs = 1, shown = 0;
     const eur = v => v.toLocaleString('es-ES');
-    const render = () => {
-      const days = +r.value, perDay = P1 + P2 * (dogs - 1), total = days * perDay;
-      ro.textContent = days + (days === 1 ? ' día' : ' días');
-      r.style.setProperty('--fill', ((days - 1) / (r.max - 1) * 100) + '%');
-      r.setAttribute('aria-valuetext', ro.textContent);
-      dogsO.textContent = dogs; minus.disabled = dogs <= 1; plus.disabled = dogs >= 4;
+    const clamp = (v, a, b) => Math.min(b, Math.max(a, Math.round(v) || a));
+    const render = (from) => {
+      if (from !== 'range') r.value = Math.min(+r.max, days);
+      if (from !== 'days') dn.value = days;
+      if (from !== 'dogs') dogsI.value = dogs;
+      r.style.setProperty('--fill', ((Math.min(+r.max, days) - 1) / (r.max - 1) * 100) + '%');
+      r.setAttribute('aria-valuetext', days + (days === 1 ? ' día' : ' días'));
+      minus.disabled = dogs <= 1; plus.disabled = dogs >= MAXP;
+      const perDay = P1 + P2 * (dogs - 1), total = days * perDay;
       des.textContent = `${days} ${days === 1 ? 'día' : 'días'} × ${eur(P1)} € (primer perro)` + (dogs > 1 ? ` + ${days} × ${eur(P2)} € × ${dogs - 1} ${dogs === 2 ? 'perro más' : 'perros más'}` : '') + (rec.checked ? ' + recogida a valorar' : '');
       nota.textContent = days > 90 ? 'Más de 3 meses: descuento de hasta el 50 %. El precio final será menor.'
         : days > 30 ? 'Más de 30 días: tiene descuento. El precio final será menor.' : '';
@@ -381,19 +384,25 @@
       else tot.textContent = eur(total);
       shown = total;
     };
-    r.addEventListener('input', render);
+    r.addEventListener('input', () => { days = +r.value; render('range'); });
+    // Escribir a mano: se calcula al escribir y se corrige al salir de la casilla
+    dn.addEventListener('input', () => { if (dn.value !== '') { days = clamp(+dn.value, 1, MAXD); render('days'); } });
+    dn.addEventListener('change', () => { days = clamp(+dn.value, 1, MAXD); render(); });
+    dogsI.addEventListener('input', () => { if (dogsI.value !== '') { dogs = clamp(+dogsI.value, 1, MAXP); render('dogs'); } });
+    dogsI.addEventListener('change', () => { dogs = clamp(+dogsI.value, 1, MAXP); render(); });
+    [dn, dogsI].forEach(i => i.addEventListener('focus', () => i.select()));
     minus.addEventListener('click', () => { dogs = Math.max(1, dogs - 1); render(); });
-    plus.addEventListener('click', () => { dogs = Math.min(4, dogs + 1); render(); });
-    rec.addEventListener('change', render);
+    plus.addEventListener('click', () => { dogs = Math.min(MAXP, dogs + 1); render(); });
+    rec.addEventListener('change', () => render());
     // Se sincroniza con las fechas y los perros del formulario
     const ent = $('#entrada'), sal = $('#salida'), dogsBox = $('#dogs');
     const syncDates = () => {
       if (!ent?.value || !sal?.value) return;
       const n = Math.round((new Date(sal.value) - new Date(ent.value)) / 864e5);
-      if (n >= 1) { r.value = Math.min(+r.max, n); render(); }
+      if (n >= 1) { days = Math.min(MAXD, n); render(); }
     };
     ent?.addEventListener('change', syncDates); sal?.addEventListener('change', syncDates);
-    if (dogsBox) new MutationObserver(() => { dogs = Math.min(4, Math.max(1, $$('.dog', dogsBox).length)); render(); }).observe(dogsBox, { childList: true });
+    if (dogsBox) new MutationObserver(() => { dogs = Math.min(MAXP, Math.max(1, $$('.dog', dogsBox).length)); render(); }).observe(dogsBox, { childList: true });
     $('#recogida')?.addEventListener('change', e => { rec.checked = e.target.checked; render(); });
     render();
   }
