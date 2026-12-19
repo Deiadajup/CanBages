@@ -317,13 +317,13 @@ function start() {
   const camB = { p: new THREE.Vector3(3.2, 2.2, 1.5), l: new THREE.Vector3(HOUSE.x, HOUSE.y + 2.4, HOUSE.z) };
   const camP = new THREE.Vector3(), camL = new THREE.Vector3(), sway = new THREE.Vector2();
 
-  const resize = () => { const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h;
+  const resize = () => { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h;
     camera.fov = w / h < .8 ? 58 : 42; camera.updateProjectionMatrix(); };
   new ResizeObserver(resize).observe(canvas); resize();
 
   /* ---------- Bucle ---------- */
   const clock = new THREE.Clock(); let visible = true, samples = [], steps = 0, last = 0;
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) { last = 0; clock.getDelta(); renderer.setAnimationLoop(loop); } else renderer.setAnimationLoop(null); }).observe(canvas);
+  new IntersectionObserver(([e]) => { if (hero.classList.contains('gl-still')) return; visible = e.isIntersecting; if (visible) { last = 0; clock.getDelta(); renderer.setAnimationLoop(loop); } else renderer.setAnimationLoop(null); }).observe(canvas);
   const tmpV = new THREE.Vector3(), camXZ = new THREE.Vector2();
   const lerpAng = (a, b, t) => { let d = ((b - a + Math.PI) % (Math.PI * 2)) - Math.PI; if (d < -Math.PI) d += Math.PI * 2; return a + d * t; };
 
@@ -427,7 +427,24 @@ function start() {
     });
 
     renderer.render(scene, camera);
+    watchdog(now);
   }
+
+  /* Vigilante: si la escena sale negra (fallo del controlador gráfico), se muestra la imagen del valle */
+  const glc = renderer.getContext(); let lastCheck = 0, blackCount = 0;
+  const px = new Uint8Array(4);
+  function watchdog(now) {
+    if (now - lastCheck < 3000) return; lastCheck = now;
+    // un punto del cielo, arriba en el centro: nunca debería ser negro
+    glc.readPixels(Math.floor(glc.drawingBufferWidth * .55), Math.floor(glc.drawingBufferHeight * .93), 1, 1, glc.RGBA, glc.UNSIGNED_BYTE, px);
+    blackCount = (px[0] + px[1] + px[2] < 30) ? blackCount + 1 : 0;
+    if (blackCount >= 2) fallback();
+  }
+  function fallback() {
+    renderer.setAnimationLoop(null); visible = false;
+    hero.classList.remove('gl-on'); hero.classList.add('gl-still');
+  }
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); fallback(); });
   renderer.setAnimationLoop(loop);
   let shown = false;
   const reveal = () => { if (shown) return; shown = true; hero.classList.add('gl-on'); };
