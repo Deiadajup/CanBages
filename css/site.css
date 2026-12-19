@@ -355,8 +355,8 @@ input[type=date]{color-scheme:dark}
 .cursor span{font-weight:700;font-size:.82rem;color:#000;opacity:0;white-space:nowrap;transition:opacity .25s}
 .has-cursor .cursor{display:grid}
 .cursor.link{width:64px;height:64px;margin:-32px 0 0 -32px;background:#fff}
-.cursor.label{width:132px;height:132px;margin:-66px 0 0 -66px;background:var(--straw);border-color:var(--straw);mix-blend-mode:normal}
-.cursor.label span{opacity:1}
+.cursor.label{width:96px;height:96px;margin:-48px 0 0 -48px;background:transparent;border:2px solid var(--straw);mix-blend-mode:normal}
+.cursor.label span{opacity:1;position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);color:#fff;font-size:.9rem;text-shadow:0 1px 8px rgba(0,0,0,.7)}
 @media (max-width:700px){.hero-side{justify-items:start;text-align:left}.hero-side .today{font-size:.92rem}}
 .hero.gl-fail .hero-media{clip-path:none!important}
 .hero.gl-fail .hero-media img{transform:none!important}
