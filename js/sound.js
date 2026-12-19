@@ -1,4 +1,4 @@
-/* Sonido de la portada de Can Bages: música tranquila de pradera y ladridos.
+/* Sonido de la portada de Can Bages: ambiente de prado (brisa, hierba y pájaros) y ladridos.
    Todo se genera en el navegador con Web Audio (sin archivos de audio).
    El sonido solo empieza cuando la persona lo activa. */
 (() => {
@@ -10,94 +10,111 @@
     set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} }
   };
 
-  let ctx = null, master, music, sfx, verb, delay, running = false, timer = 0, nextBar = 0, bar = 0, nextPluck = 0, nextBird = 0;
+  let ctx = null, master, music, sfx, verb, running = false, timer = 0;
   let volume = 0.6, enabled = false, heroVisible = true;
 
-  /* ---------- Motor de audio ---------- */
+  /* ---------- Motor de audio: ambiente de prado ---------- */
+  let noiseBuf = null, nextGust = 0, nextBird = 0, nextCuckoo = 0;
   function build() {
     ctx = new (window.AudioContext || window.webkitAudioContext)();
     master = ctx.createGain(); master.gain.value = 0;
-    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 3;
+    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 3;
     master.connect(comp).connect(ctx.destination);
     music = ctx.createGain(); music.gain.value = 1; music.connect(master);
     sfx = ctx.createGain(); sfx.gain.value = 1.1; sfx.connect(master);
-    // Reverberación generada
+    // Reverberación de campo abierto (corta y suave)
     verb = ctx.createConvolver();
-    const len = ctx.sampleRate * 3.2, ir = ctx.createBuffer(2, len, ctx.sampleRate);
-    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+    const len = ctx.sampleRate * 1.8, ir = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 4); }
     verb.buffer = ir;
-    const vg = ctx.createGain(); vg.gain.value = .55; verb.connect(vg).connect(music);
-    // Eco suave
-    delay = ctx.createDelay(1); delay.delayTime.value = .42;
-    const fb = ctx.createGain(); fb.gain.value = .32; const df = ctx.createBiquadFilter(); df.type = 'lowpass'; df.frequency.value = 2600;
-    delay.connect(df).connect(fb).connect(delay); df.connect(verb); df.connect(music);
-    wind();
+    const vg = ctx.createGain(); vg.gain.value = .35; verb.connect(vg).connect(music);
+    // Ruido rosado para la brisa y la hierba
+    const nl = ctx.sampleRate * 6; noiseBuf = ctx.createBuffer(1, nl, ctx.sampleRate);
+    const nd = noiseBuf.getChannelData(0); let b0 = 0, b1 = 0, b2 = 0;
+    for (let i = 0; i < nl; i++) { const w = Math.random() * 2 - 1; b0 = .99765 * b0 + w * .099; b1 = .963 * b1 + w * .2965; b2 = .57 * b2 + w * 1.0526; nd[i] = (b0 + b1 + b2 + w * .1848) * .22; }
+    baseBreeze();
   }
 
-  const N = m => 440 * Math.pow(2, (m - 69) / 12);     // nota MIDI a Hz
-  // Re mayor: D(add9) · Bm7 · Gmaj7 · Asus4
-  const CHORDS = [[50, 57, 62, 64, 66], [47, 54, 59, 62, 66], [43, 50, 59, 62, 66], [45, 52, 59, 62, 64]];
-  const PENTA = [74, 76, 78, 81, 83, 86, 88, 90];
-  const BAR = 8;
-
-  function pad(notes, t) {
-    const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(700, t); f.frequency.linearRampToValueAtTime(1500, t + 4); f.frequency.linearRampToValueAtTime(800, t + BAR + 2);
-    const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.075, t + 2.8); g.gain.setValueAtTime(.075, t + BAR - 1); g.gain.linearRampToValueAtTime(0, t + BAR + 2.5);
-    f.connect(g); g.connect(music); g.connect(verb);
-    notes.forEach((m, i) => {
-      [-5, 5].forEach(dt => {
-        const o = ctx.createOscillator(); o.type = i === 0 ? 'sine' : 'triangle';
-        o.frequency.value = N(m + (i === 0 ? 0 : 12)); o.detune.value = dt;
-        o.connect(f); o.start(t); o.stop(t + BAR + 2.6);
-      });
-    });
-    const b = ctx.createOscillator(), bg = ctx.createGain(); b.type = 'sine'; b.frequency.value = N(notes[0] - 12);
-    bg.gain.setValueAtTime(0, t); bg.gain.linearRampToValueAtTime(.09, t + 1.5); bg.gain.linearRampToValueAtTime(0, t + BAR + 1);
-    b.connect(bg).connect(music); b.start(t); b.stop(t + BAR + 1.2);
+  // Brisa de fondo, continua y muy suave
+  function baseBreeze() {
+    const src = ctx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 520; lp.Q.value = .3;
+    const g = ctx.createGain(); g.gain.value = .16;
+    const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = .05; lg.gain.value = .07; lfo.connect(lg).connect(g.gain);
+    const lfo2 = ctx.createOscillator(), lg2 = ctx.createGain(); lfo2.frequency.value = .031; lg2.gain.value = 180; lfo2.connect(lg2).connect(lp.frequency);
+    src.connect(lp).connect(g).connect(music); src.start(); lfo.start(); lfo2.start();
   }
 
-  function pluck(t) {
-    const m = PENTA[Math.floor(Math.random() * PENTA.length)];
-    const o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain(), p = ctx.createStereoPanner();
-    o.type = 'sine'; o2.type = 'triangle'; o.frequency.value = N(m); o2.frequency.value = N(m) * 2;
-    const g2 = ctx.createGain(); g2.gain.value = .18;
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.085, t + .012); g.gain.exponentialRampToValueAtTime(.0008, t + 2.2);
-    p.pan.value = Math.random() * 1.2 - .6;
-    o.connect(g); o2.connect(g2).connect(g); g.connect(p); p.connect(music); p.connect(delay); p.connect(verb);
-    o.start(t); o2.start(t); o.stop(t + 2.3); o2.stop(t + 2.3);
+  // Racha de brisa que pasa de un lado a otro, con susurro de hierba
+  function gust(t) {
+    const dur = 5 + Math.random() * 4, from = Math.random() < .5 ? -1 : 1, peak = .22 + Math.random() * .16;
+    const src = ctx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = .7;
+    bp.frequency.setValueAtTime(300, t); bp.frequency.linearRampToValueAtTime(900 + Math.random() * 500, t + dur * .5); bp.frequency.linearRampToValueAtTime(350, t + dur);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + dur * .45); g.gain.linearRampToValueAtTime(0, t + dur);
+    const pan = ctx.createStereoPanner(); pan.pan.setValueAtTime(from * .9, t); pan.pan.linearRampToValueAtTime(-from * .9, t + dur);
+    // Susurro de hierba: agudos con pequeños golpes
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 3200;
+    const rg = ctx.createGain(); rg.gain.setValueAtTime(0, t); rg.gain.linearRampToValueAtTime(peak * .35, t + dur * .5); rg.gain.linearRampToValueAtTime(0, t + dur);
+    const am = ctx.createOscillator(), amg = ctx.createGain(); am.frequency.value = 7 + Math.random() * 5; amg.gain.value = peak * .18; am.connect(amg).connect(rg.gain);
+    src.connect(bp).connect(g).connect(pan);
+    src.connect(hp).connect(rg).connect(pan);
+    pan.connect(music);
+    src.start(t, Math.random() * 4); src.stop(t + dur + .1); am.start(t); am.stop(t + dur + .1);
   }
 
+  const birdOut = (t, pan, gain = 1) => { const p = ctx.createStereoPanner(); p.pan.value = pan; const g = ctx.createGain(); g.gain.value = gain; g.connect(p); p.connect(music); p.connect(verb); return g; };
+  const tone = (out, t, f0, f1, dur, vol, type = 'sine') => {
+    const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type;
+    o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(.012, dur * .25)); g.gain.exponentialRampToValueAtTime(.0005, t + dur);
+    o.connect(g).connect(out); o.start(t); o.stop(t + dur + .02);
+  };
+  // Cuatro cantos distintos
+  const SONGS = [
+    (t, out) => { // gorrión: piídos rápidos
+      const n = 3 + Math.floor(Math.random() * 4), f = 3600 + Math.random() * 900;
+      for (let i = 0; i < n; i++) { const s = t + i * (.11 + Math.random() * .04); tone(out, s, f * .85, f * (1.2 + Math.random() * .2), .07, .09); }
+    },
+    (t, out) => { // carbonero: «ti-tu, ti-tu»
+      const hi = 3300 + Math.random() * 400, lo = hi * .78, n = 3 + Math.floor(Math.random() * 2);
+      for (let i = 0; i < n; i++) { const s = t + i * .32; tone(out, s, hi, hi * .97, .11, .1); tone(out, s + .15, lo, lo * .96, .13, .09); }
+    },
+    (t, out) => { // jilguero: trino con vibrato
+      const o = ctx.createOscillator(), m = ctx.createOscillator(), mg = ctx.createGain(), g = ctx.createGain(), dur = .7 + Math.random() * .6;
+      const f = 3800 + Math.random() * 800;
+      o.frequency.setValueAtTime(f, t); o.frequency.linearRampToValueAtTime(f * (.9 + Math.random() * .3), t + dur);
+      m.frequency.value = 28 + Math.random() * 16; mg.gain.value = 420; m.connect(mg).connect(o.frequency);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.07, t + .05); g.gain.setValueAtTime(.07, t + dur - .12); g.gain.linearRampToValueAtTime(0, t + dur);
+      const am = ctx.createOscillator(), ag = ctx.createGain(); am.frequency.value = 18; ag.gain.value = .035; am.connect(ag).connect(g.gain);
+      o.connect(g).connect(out); [o, m, am].forEach(x => { x.start(t); x.stop(t + dur + .05); });
+    },
+    (t, out) => { // mirlo: frase silbada que sube y baja
+      const base = 1900 + Math.random() * 500, notes = [1, 1.25, 1.12, 1.5, 1.33].slice(0, 3 + Math.floor(Math.random() * 3));
+      let s = t; notes.forEach((r, i) => { const d = .14 + Math.random() * .1; tone(out, s, base * r, base * r * (i % 2 ? .94 : 1.06), d, .085); s += d + .03; });
+    },
+  ];
   function bird(t) {
-    const n = 2 + Math.floor(Math.random() * 4), base = 2600 + Math.random() * 1400, p = ctx.createStereoPanner();
-    p.pan.value = Math.random() * 1.6 - .8; p.connect(music); p.connect(verb);
-    for (let i = 0; i < n; i++) {
-      const s = t + i * (.09 + Math.random() * .05), o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = 'sine'; o.frequency.setValueAtTime(base, s); o.frequency.exponentialRampToValueAtTime(base * (1.25 + Math.random() * .3), s + .06);
-      g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(.022, s + .01); g.gain.exponentialRampToValueAtTime(.0005, s + .08);
-      o.connect(g).connect(p); o.start(s); o.stop(s + .1);
-    }
+    const out = birdOut(t, Math.random() * 1.6 - .8, .7 + Math.random() * .6);
+    SONGS[Math.floor(Math.random() * SONGS.length)](t, out);
+    // a veces contesta otro pájaro del otro lado
+    if (Math.random() < .35) { const o2 = birdOut(t, Math.random() * 1.6 - .8, .5); SONGS[Math.floor(Math.random() * SONGS.length)](t + .9 + Math.random(), o2); }
   }
-
-  function wind() {
-    const len = ctx.sampleRate * 4, buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
-    let b = 0; for (let i = 0; i < len; i++) { b = .985 * b + .015 * (Math.random() * 2 - 1); d[i] = b * 3.5; }
-    const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
-    const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 420; f.Q.value = .6;
-    const g = ctx.createGain(); g.gain.value = .05;
-    const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = .07; lg.gain.value = .03; lfo.connect(lg).connect(g.gain);
-    src.connect(f).connect(g).connect(music); src.start(); lfo.start();
+  function cuckoo(t) { // cuco lejano
+    const out = birdOut(t, Math.random() * 1.2 - .6, .55);
+    for (let k = 0; k < 2; k++) { const s = t + k * 1.1; tone(out, s, 700, 690, .28, .08); tone(out, s + .32, 560, 550, .42, .07); }
   }
 
   function schedule() {
     const now = ctx.currentTime, ahead = now + .6;
-    while (nextBar < ahead) { pad(CHORDS[bar % CHORDS.length], nextBar); bar++; nextBar += BAR; }
-    while (nextPluck < ahead) { if (Math.random() < .62) pluck(nextPluck); nextPluck += [.5, .75, 1, 1.5][Math.floor(Math.random() * 4)]; }
-    while (nextBird < ahead) { bird(nextBird); nextBird += 4 + Math.random() * 7; }
+    while (nextGust < ahead) { gust(nextGust); nextGust += 4 + Math.random() * 6; }
+    while (nextBird < ahead) { bird(nextBird); nextBird += 1.2 + Math.random() * 3.2; }
+    while (nextCuckoo < ahead) { cuckoo(nextCuckoo); nextCuckoo += 22 + Math.random() * 25; }
   }
 
   function applyGain(fast) {
     if (!ctx) return;
-    const target = enabled ? volume * (heroVisible ? .7 : 0) : 0;
+    const target = enabled ? volume * (heroVisible ? .9 : 0) : 0;
     master.gain.cancelScheduledValues(ctx.currentTime);
     master.gain.setTargetAtTime(target, ctx.currentTime, fast ? .05 : .8);
   }
@@ -107,7 +124,7 @@
     ctx.resume();
     if (!running) {
       running = true;
-      nextBar = nextPluck = ctx.currentTime + .1; nextBird = ctx.currentTime + 3;
+      nextGust = ctx.currentTime + .5; nextBird = ctx.currentTime + .4; nextCuckoo = ctx.currentTime + 9;
       timer = setInterval(schedule, 150); schedule();
     }
     applyGain();

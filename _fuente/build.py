@@ -152,7 +152,7 @@ PAGES["index.html"] = ("Inicio",
   <canvas class="meadow" aria-label="Valle con una casa y perros corriendo. Haz clic en un perro para que se siente y ladre; con el teclado, pulsa G." role="img"></canvas>
   <div class="sound" id="sound" data-state="ask">
     <div class="sound-ask" role="group" aria-labelledby="sound-q">
-      <p id="sound-q"><strong>¿Con sonido?</strong> Música tranquila de pradera y ladridos al tocar los perros.</p>
+      <p id="sound-q"><strong>¿Con sonido?</strong> Sonido de pradera, con brisa y pájaros, y ladridos al tocar los perros.</p>
       <div class="sound-btns"><button type="button" class="btn btn-fill" data-sound="on">Activar sonido</button><button type="button" class="btn" data-sound="off">Sin sonido</button></div>
     </div>
     <div class="sound-ctl">

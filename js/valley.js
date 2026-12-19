@@ -16,12 +16,11 @@ function start() {
   const forceHQ = /[?&]hq=1/.test(location.search);   // solo para generar la imagen fija del valle
   const softGPU = !forceHQ && /SwiftShader|Basic Render|llvmpipe|softpipe|Software/i.test(dbg ? probe.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : '');
   probe?.getExtension('WEBGL_lose_context')?.loseContext();
-  // Sin tarjeta gráfica la escena no puede ir fluida: se muestra la imagen fija del valle
-  if (softGPU) { hero.classList.add('gl-still'); return; }
+  // Sin tarjeta gráfica se usa una versión ligera de la escena
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: !small && !softGPU, powerPreference: 'high-performance' }); }
   catch (e) { return; }
-  let quality = softGPU ? .34 : small ? .85 : 1;
+  let quality = softGPU ? .3 : small ? .85 : 1;
   const maxDpr = Math.min(devicePixelRatio || 1, small ? 1.6 : 1.8);
   renderer.setPixelRatio(maxDpr * quality);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -98,7 +97,7 @@ function start() {
   terrain.receiveShadow = true; scene.add(terrain);
 
   /* ---------- Hierba ---------- */
-  const BLADES = softGPU ? 4500 : small ? 26000 : 75000;
+  const BLADES = softGPU ? 18000 : small ? 26000 : 75000;
   const bladeGeo = new THREE.InstancedBufferGeometry();
   const bv = [], segs = 4; for (let i = 0; i <= segs; i++) { const y = i / segs; bv.push(-.5, y, 0, .5, y, 0); }
   const bi = []; for (let i = 0; i < segs; i++) { const a = i * 2; bi.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
@@ -112,8 +111,8 @@ function start() {
   }
   bladeGeo.setAttribute('aOff', new THREE.InstancedBufferAttribute(off, 4));
   bladeGeo.setAttribute('aRnd', new THREE.InstancedBufferAttribute(rnd, 2));
-  bladeGeo.instanceCount = BLADES;
-  const grassU = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uTime: { value: 0 }, uMouse: { value: new THREE.Vector3(0, 0, 0) }, uWide: { value: 1 } }]);
+  bladeGeo.instanceCount = softGPU ? 3500 : BLADES;   // sin tarjeta gráfica empieza con poca hierba y va subiendo si puede
+  const grassU = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uTime: { value: 0 }, uMouse: { value: new THREE.Vector3(0, 0, 0) }, uWide: { value: softGPU ? 2 : 1 } }]);
   const grass = new THREE.Mesh(bladeGeo, new THREE.ShaderMaterial({
     uniforms: grassU, fog: true, side: THREE.DoubleSide,
     vertexShader: `attribute vec4 aOff; attribute vec2 aRnd; uniform float uTime, uWide; uniform vec3 uMouse;
@@ -151,7 +150,7 @@ function start() {
   grass.frustumCulled = false; scene.add(grass);
 
   /* ---------- Flores ---------- */
-  const FL = softGPU ? 250 : 2200;
+  const FL = softGPU ? 160 : 2200;
   const flowerGeo = new THREE.IcosahedronGeometry(.07, 0);
   const flowers = new THREE.InstancedMesh(flowerGeo, new Mat(), FL);
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v3 = new THREE.Vector3(), s3 = new THREE.Vector3();
@@ -172,7 +171,7 @@ function start() {
   const matRound = new Mat({ color: '#ffffff', flatShading: true });   // el color va en cada árbol
   const matTrunk = new Mat({ color: '#5a4330' });
   const spots = [];
-  for (let i = 0; i < 900 && spots.length < (softGPU ? 70 : 260); i++) {
+  for (let i = 0; i < 900 && spots.length < (softGPU ? 55 : 260); i++) {
     const x = (Math.random() * 2 - 1) * 95, z = 10 - Math.random() * 120;
     if (Math.abs(x) < 11 && z > -26) continue;
     if (Math.hypot(x - HOUSE.x, z - HOUSE.z) < 9) continue;
@@ -336,9 +335,15 @@ function start() {
     if (last) samples.push(now - last); last = now;
     if (samples.length < 12) return;
     const ms = samples.sort((a, b) => a - b)[6]; samples = [];
+    // Va sobrado: más hierba
+    if (ms < 20 && !frameGap && bladeGeo.instanceCount < BLADES) {
+      bladeGeo.instanceCount = Math.min(BLADES, Math.round(bladeGeo.instanceCount * 1.35));
+      grassU.uWide.value = Math.max(1, Math.min(2.6, Math.sqrt(BLADES / bladeGeo.instanceCount) * (softGPU ? .65 : 1)));
+      return;
+    }
     if (ms > 24 && steps >= 5) {
       const cost = ms - frameGap;        // lo que tarda de verdad cada fotograma
-      if (cost > 380) { renderer.setAnimationLoop(null); hero.classList.replace('gl-on', 'gl-still'); visible = false; return; }
+      if (cost > 380) { renderer.setAnimationLoop(null); hero.classList.remove('gl-on'); hero.classList.add('gl-still'); visible = false; return; }
       if (cost > 45) frameGap = Math.min(350, Math.max(90, cost * 1.8));   // deja respirar al resto de la página
     }
     if (ms > 24 && steps < 5) {
@@ -433,7 +438,9 @@ function start() {
     renderer.render(scene, camera);
   }
   renderer.setAnimationLoop(loop);
-  hero.classList.add('gl-on');
+  let shown = false;
+  const reveal = () => { if (shown) return; shown = true; hero.classList.add('gl-on'); };
+  requestAnimationFrame(() => requestAnimationFrame(reveal));
   window.CBMeadow = { setScroll: p => { scrollP = p; }, call: i => callDog(dogs[i % dogs.length]) };
 }
 
