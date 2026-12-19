@@ -6,7 +6,7 @@
   if (!canvas) return;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' });
-  if (!gl || reduce) return;
+  if (!gl) return;
 
   const small = Math.min(innerWidth, innerHeight) < 700 || matchMedia('(pointer: coarse)').matches;
   const BLADES = small ? 16000 : 52000;
@@ -168,9 +168,9 @@
 
   function frame(now) {
     raf = 0; if (!visible) return;
-    const t = (now - t0) / 1000;
+    const t = (now - t0) / 1000 * (reduce ? .5 : 1);
     state.mOn += (state.mTarget - state.mOn) * .08;
-    const travel = t * .55 + state.scroll * 26;
+    const travel = reduce ? 0 : t * .55 + state.scroll * 26;
     const camH = 1.55 - state.scroll * .8; state.camH = camH;
     cam = lookAt([0, camH, 0], [0, camH * .55 + .15, 12]);
     const proj = persp(fov, W / H, .05, 80);

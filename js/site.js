@@ -26,28 +26,36 @@
   /* ---------- Formulario de reserva y mapa (funcionan aunque no haya animaciones) ---------- */
   initForm(); initMap(); initHours();
 
-  if (!G || reduce) {
+  if (!G) {
     if (curtain) curtain.style.visibility = 'hidden';
     showAll();
     return;
   }
+  /* Con «reducir movimiento» activado en el sistema se mantienen las animaciones suaves
+     y se quitan el scroll suave, los efectos fijados y el parallax. */
+  const soft = reduce;
 
   gsap.registerPlugin(ScrollTrigger, SplitText, window.ScrambleTextPlugin);
   const mm = gsap.matchMedia();
 
   /* ---------- Scroll suave ---------- */
-  const lenis = new Lenis({ lerp: .085 });
-  lenis.on('scroll', ScrollTrigger.update);
-  gsap.ticker.add(t => lenis.raf(t * 1000));
-  gsap.ticker.lagSmoothing(0);
-  $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
-    const id = a.getAttribute('href');
-    if (id.length > 1 && $(id)) { e.preventDefault(); lenis.scrollTo(id, { offset: -60, duration: 1.4 }); }
-  }));
+  let lenis = null;
+  if (!soft) {
+    lenis = new Lenis({ lerp: .085 });
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add(t => lenis.raf(t * 1000));
+    gsap.ticker.lagSmoothing(0);
+    $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+      const id = a.getAttribute('href');
+      if (id.length > 1 && $(id)) { e.preventDefault(); lenis.scrollTo(id, { offset: -60, duration: 1.4 }); }
+    }));
+  }
+  const onScroll = fn => lenis ? lenis.on('scroll', fn)
+    : addEventListener('scroll', () => fn({ scroll: scrollY, limit: d.documentElement.scrollHeight - innerHeight }), { passive: true });
 
   /* ---------- Cabecera: se esconde al bajar, vuelve al subir ---------- */
   const top = $('.top'), prog = $('.progress'); let lastY = 0;
-  lenis.on('scroll', ({ scroll, limit }) => {
+  onScroll(({ scroll, limit }) => {
     if (prog) prog.style.transform = `scaleX(${limit ? scroll / limit : 0})`;
     top.classList.toggle('solid', scroll > innerHeight * .8);
     top.classList.toggle('hide', scroll > lastY && scroll > innerHeight * .5);
@@ -71,7 +79,8 @@
     intro.from(label, { yPercent: 110, duration: .6, ease: 'expo.out' });
   }
   intro.to(label, { yPercent: -110, duration: .5, ease: 'expo.in' })
-    .to(curtain, { clipPath: 'inset(0 0 100% 0)', duration: 1, onComplete: () => gsap.set(curtain, { visibility: 'hidden' }) }, '-=.15')
+    .to(curtain, soft ? { opacity: 0, duration: .6 } : { clipPath: 'inset(0 0 100% 0)', duration: 1 }, '-=.15')
+    .add(() => gsap.set(curtain, { visibility: 'hidden', opacity: 1 }))
     .add(initAnimations, '-=.75');
 
   /* ---------- Cortina: salida hacia otra página ---------- */
@@ -86,7 +95,7 @@
     count.textContent = '';
     gsap.set(curtain, { visibility: 'visible' });
     gsap.timeline()
-      .fromTo(curtain, { clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)', duration: .75, ease: 'expo.inOut' })
+      .fromTo(curtain, soft ? { clipPath: 'inset(0% 0 0 0)', opacity: 0 } : { clipPath: 'inset(100% 0 0 0)' }, soft ? { opacity: 1, duration: .45 } : { clipPath: 'inset(0% 0 0 0)', duration: .75, ease: 'expo.inOut' })
       .fromTo(label, { yPercent: 110 }, { yPercent: 0, duration: .5, ease: 'expo.out' }, '-=.25')
       .add(() => { location.href = url.href; });
   });
@@ -138,6 +147,7 @@
       const img = $('img', box);
       gsap.fromTo(box, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.4, ease: 'expo.inOut',
         scrollTrigger: { trigger: box, start: 'top 90%', once: true } });
+      if (soft) return;
       gsap.fromTo(img, { scale: 1.35 }, { scale: 1.08, duration: 1.8, ease: 'expo.out',
         scrollTrigger: { trigger: box, start: 'top 90%', once: true } });
       gsap.fromTo(img, { yPercent: -5 }, { yPercent: 5, ease: 'none',
@@ -150,6 +160,7 @@
         scrollTrigger: { trigger: list, start: 'top 85%', once: true } });
     });
 
+    if (soft) { softPanels(); explore(); cursor(); magnetic(); ScrollTrigger.refresh(); return; }
     hero(); pageHero(); night(); horizontal(); marquee(); explore(); curve(); stickList(); cards(); footer(); cursor(); magnetic();
     ScrollTrigger.refresh();
   }
@@ -279,6 +290,12 @@
       scrollTrigger: { trigger: '.foot', start: 'top bottom', end: 'bottom bottom', scrub: true } });
   }
 
+
+  /* Modo suave: los paneles entran con un fundido al llegar a ellos */
+  function softPanels() {
+    $$('.panel, .card, .night-lines li > span').forEach(p => gsap.from(p, { opacity: 0, y: 24, duration: .9, ease: 'power2.out',
+      scrollTrigger: { trigger: p, start: 'top 90%', once: true } }));
+  }
 
   /* Cursor propio: un anillo que sigue al ratón y crece sobre enlaces */
   function cursor() {

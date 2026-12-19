@@ -3,8 +3,10 @@
 Uso:  python3 _fuente/build.py   (desde la carpeta raíz del repositorio)
 Cada página es un bloque de HTML de abajo; la cabecera, el menú y el pie son comunes.
 """
-import re
+import re, time
 from pathlib import Path
+
+VER = time.strftime("%Y%m%d%H%M")  # evita que el navegador use versiones antiguas
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -34,7 +36,7 @@ def head(title, desc, extra=""):
 <meta property="og:image" content="https://canbages.com/img/portada-perro-cesped.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d3328'/%3E%3Ctext x='32' y='44' font-family='Arial Black,Arial' font-weight='900' font-size='30' text-anchor='middle' fill='%23dcc68e'%3ECB%3C/text%3E%3C/svg%3E">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/site.css?v=__VER__">
 <script>document.documentElement.classList.add('js')</script>
 {extra}</head>
 """
@@ -98,12 +100,12 @@ FOOT = """
   <a class="btn btn-fill" href="reservar.html" data-label="Reservar">Reservar</a>
 </div>
 
-<script src="js/vendor/gsap.min.js" defer></script>
-<script src="js/vendor/ScrollTrigger.min.js" defer></script>
-<script src="js/vendor/SplitText.min.js" defer></script>
-<script src="js/vendor/ScrambleTextPlugin.min.js" defer></script>
-<script src="js/vendor/lenis.min.js" defer></script>
-__MEADOW__<script src="js/site.js" defer></script>
+<script src="js/vendor/gsap.min.js?v=__VER__" defer></script>
+<script src="js/vendor/ScrollTrigger.min.js?v=__VER__" defer></script>
+<script src="js/vendor/SplitText.min.js?v=__VER__" defer></script>
+<script src="js/vendor/ScrambleTextPlugin.min.js?v=__VER__" defer></script>
+<script src="js/vendor/lenis.min.js?v=__VER__" defer></script>
+__MEADOW__<script src="js/site.js?v=__VER__" defer></script>
 </body>
 </html>
 """
@@ -518,10 +520,11 @@ PAGES["contacto.html"] = ("Contacto",
 
 def build():
     for name, (label, h, body) in PAGES.items():
-        foot = FOOT.replace("__MEADOW__", '<script src="js/meadow.js" defer></script>\n' if name == "index.html" else "")
+        foot = FOOT.replace("__MEADOW__", '<script src="js/meadow.js?v=__VER__" defer></script>\n' if name == "index.html" else "")
         html = h + header(name, label) + body + foot
         # Carga diferida de todas las fotos menos las de cabecera
         html = re.sub(r'<img (?![^>]*fetchpriority)', '<img loading="lazy" decoding="async" ', html)
+        html = html.replace("__VER__", VER)
         (ROOT / name).write_text(html, encoding="utf-8")
         print("ok", name)
 
