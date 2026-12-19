@@ -9,7 +9,12 @@
   if (!gl) return;
 
   const small = Math.min(innerWidth, innerHeight) < 700 || matchMedia('(pointer: coarse)').matches;
+  // Detecta si el navegador dibuja sin tarjeta gráfica (modo por software)
+  const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+  const renderer = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : '';
+  const soft = /SwiftShader|Basic Render|llvmpipe|softpipe|Software/i.test(renderer);
   const BLADES = small ? 16000 : 52000;
+  let drawCount = soft ? 5000 : BLADES, quality = soft ? .5 : 1;
   const FIELD = 46;            // profundidad del campo (se repite)
   const FIRE = small ? 90 : 220;
 
@@ -140,7 +145,7 @@
   let dpr = 1, W = 1, H = 1, visible = true, raf = 0, t0 = performance.now(), cam;
   const fov = 55 * Math.PI / 180;
   const resize = () => {
-    dpr = Math.min(devicePixelRatio || 1, small ? 1.5 : 1.75);
+    dpr = Math.min(devicePixelRatio || 1, small ? 1.5 : 1.75) * quality;
     W = canvas.clientWidth; H = canvas.clientHeight;
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -164,10 +169,29 @@
   canvas.parentElement.addEventListener('pointermove', e => onMove(e.clientX, e.clientY), { passive: true });
   canvas.parentElement.addEventListener('pointerleave', () => state.mTarget = 0);
 
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !raf) raf = requestAnimationFrame(frame); }).observe(canvas);
+  new IntersectionObserver(([e]) => { if (!canvas.closest('.hero')?.classList.contains('gl-on')) return; visible = e.isIntersecting; last = 0; if (visible && !raf) raf = requestAnimationFrame(frame); }).observe(canvas);
+
+  /* Calidad adaptativa: si va lento, menos hojas y menos resolución; si aún va lento, foto */
+  let samples = [], last = 0, steps = 0;
+  const adapt = now => {
+    if (last) samples.push(now - last);
+    last = now;
+    if (samples.length < 30) return true;
+    const ms = samples.sort((a, b) => a - b)[15]; samples = [];
+    if (ms < 24) return true;
+    if (steps < 4) {
+      steps++; drawCount = Math.max(3000, Math.round(drawCount * .5)); quality = Math.max(.45, quality * .75); resize();
+      return true;
+    }
+    if (ms > 40) {   // ni así llega: mostramos la foto
+      canvas.closest('.hero')?.classList.replace('gl-on', 'gl-fail'); visible = false; return false;
+    }
+    return true;
+  };
 
   function frame(now) {
     raf = 0; if (!visible) return;
+    if (!adapt(now)) return;
     const t = (now - t0) / 1000 * (reduce ? .5 : 1);
     state.mOn += (state.mTarget - state.mOn) * .08;
     const travel = reduce ? 0 : t * .55 + state.scroll * 26;
@@ -186,13 +210,13 @@
     gl.uniformMatrix4fv(gU.uProj, false, proj); gl.uniformMatrix4fv(gU.uView, false, cam.m);
     gl.uniform1f(gU.uTime, t); gl.uniform1f(gU.uTravel, travel); gl.uniform1f(gU.uField, FIELD);
     gl.uniform3f(gU.uMouse, state.mx, state.my, state.mOn);
-    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (seg + 1) * 2, BLADES);
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (seg + 1) * 2, drawCount);
 
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE); gl.depthMask(false);
     gl.useProgram(fireP); gl.bindVertexArray(fVao);
     gl.uniformMatrix4fv(fU.uProj, false, proj); gl.uniformMatrix4fv(fU.uView, false, cam.m);
     gl.uniform1f(fU.uTime, t); gl.uniform1f(fU.uTravel, travel); gl.uniform1f(fU.uField, FIELD); gl.uniform1f(fU.uDpr, dpr * 3);
-    gl.drawArrays(gl.POINTS, 0, FIRE);
+    gl.drawArrays(gl.POINTS, 0, Math.round(FIRE * Math.min(1, drawCount / BLADES * 2)));
     gl.depthMask(true);
 
     raf = requestAnimationFrame(frame);

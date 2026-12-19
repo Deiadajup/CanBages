@@ -358,3 +358,5 @@ input[type=date]{color-scheme:dark}
 .cursor.label{width:132px;height:132px;margin:-66px 0 0 -66px;background:var(--straw);border-color:var(--straw);mix-blend-mode:normal}
 .cursor.label span{opacity:1}
 @media (max-width:700px){.hero-side{justify-items:start;text-align:left}.hero-side .today{font-size:.92rem}}
+.hero.gl-fail .hero-media{clip-path:none!important}
+.hero.gl-fail .hero-media img{transform:none!important}
