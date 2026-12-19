@@ -148,7 +148,7 @@ PAGES["index.html"] = ("Inicio",
          '<script type="application/ld+json">{"@context":"https://schema.org","@type":"LocalBusiness","name":"Residencia Canina Can Bages","url":"https://canbages.com/","telephone":["+34937145448","+34610210824"],"email":"info@canbages.com","foundingDate":"1992","description":"Residencia canina familiar en plena naturaleza, con peluquería y educación canina.","address":{"@type":"PostalAddress","streetAddress":"Carretera C-1415a, km 30","addressLocality":"Castellar del Vallès","addressRegion":"Barcelona","addressCountry":"ES"}}</script>\n'),
     """
 <main id="main">
-<section class="hero" data-cursor="Mueve la hierba">
+<section class="hero">
   <canvas class="meadow" aria-label="Valle con una casa y perros corriendo. Haz clic en un perro para que se siente y ladre; con el teclado, pulsa G." role="img"></canvas>
   <div class="sound" id="sound" data-state="ask">
     <div class="sound-ask" role="group" aria-labelledby="sound-q">
@@ -236,7 +236,7 @@ PAGES["index.html"] = ("Inicio",
       <div class="rv-ctl"><button class="btn" type="button" data-rv="-1" aria-label="Opinión anterior">Anterior</button><button class="btn" type="button" data-rv="1" aria-label="Opinión siguiente">Siguiente</button></div>
     </div>
   </div>
-  <div class="rv-track" id="rv" tabindex="0" data-cursor="Arrastra" aria-label="Opiniones de clientes">
+  <div class="rv-track" id="rv" tabindex="0" aria-label="Opiniones de clientes">
       <article class="rv"><h3>Confianza absoluta desde hace años</h3><blockquote><p>No hay mejor tranquilidad cuando te vas de viaje que saber que tu perro está en manos de personas que aman de verdad su trabajo. Llevamos años confiando en Can Bages y el trato familiar es insuperable.</p></blockquote><p class="who">Carlos M.</p></article>
       <article class="rv"><h3>El hecho de que vivan allí te da la vida</h3><blockquote><p>Me daba pánico dejar a mi perra sola por las noches en un polígono o un sitio vacío. Saber que ellos tienen su casa allí mismo y que están pendientes ante cualquier ruido o emergencia nocturna no tiene precio.</p></blockquote><p class="who">Laura S.</p></article>
       <article class="rv"><h3>Un cambio radical gracias a la educación</h3><blockquote><p>Dejamos a nuestro perro para una estancia combinada con obediencia porque tenía problemas de conducta con otros perros. El trabajo de Toni ha sido espectacular; ahora los paseos en casa son una gozada.</p></blockquote><p class="who">Marta y Javi</p></article>

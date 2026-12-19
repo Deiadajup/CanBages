@@ -296,7 +296,7 @@ function start() {
     const t = ray.intersectObject(terrain, false)[0];
     if (t) { mouse.set(t.point.x, t.point.z, 0); mouseTarget = 1; } else mouseTarget = 0;
     const d = pickDog();
-    if (d !== hover) { hover = d; canvas.style.cursor = d ? 'pointer' : ''; window.CBCursorLabel?.(d ? '¡Llámalo!' : hero.dataset.cursor); }
+    if (d !== hover) { hover = d; canvas.style.cursor = d ? 'pointer' : ''; window.CBCursorHover?.(!!d); }
   };
   hero.addEventListener('pointerleave', () => { mouseTarget = 0; hover = null; });
   hero.addEventListener('click', e => {

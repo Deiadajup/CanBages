@@ -304,7 +304,7 @@
     const c = $('.cursor'); if (!c) return;
     d.documentElement.classList.add('has-cursor');
     const span = $('span', c);
-    window.CBCursorLabel = txt => { c.classList.toggle('label', !!txt); c.classList.remove('link'); span.textContent = txt || ''; };
+    window.CBCursorHover = on => c.classList.toggle('link', on);   // sobre un perro crece como sobre un enlace
     const xTo = gsap.quickTo(c, 'x', { duration: .45, ease: 'power3' }), yTo = gsap.quickTo(c, 'y', { duration: .45, ease: 'power3' });
     addEventListener('pointermove', e => { xTo(e.clientX); yTo(e.clientY); }, { passive: true });
     d.addEventListener('pointerover', e => {
