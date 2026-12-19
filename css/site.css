@@ -332,7 +332,7 @@ input[type=date]{color-scheme:dark}
 .meadow{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0}
 .hero.gl-on{background:#0b1510}
 .hero.gl-on .hero-media{display:none}
-.hero:not(.gl-on) .meadow{display:none}
+.hero:not(.gl-on) .meadow{opacity:0}   /* transparente, no oculto: así el detector de visibilidad lo ve */
 .hero-title{text-shadow:0 2px 40px rgba(0,0,0,.25)}
 .hero-side{display:grid;gap:18px;justify-items:end;text-align:right}
 .hero-tag{line-height:1.35}

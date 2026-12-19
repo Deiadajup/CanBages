@@ -447,7 +447,7 @@ function start() {
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); fallback(); });
   renderer.setAnimationLoop(loop);
   let shown = false;
-  const reveal = () => { if (shown) return; shown = true; hero.classList.add('gl-on'); };
+  const reveal = () => { if (shown) return; shown = true; hero.classList.add('gl-on'); visible = true; renderer.setAnimationLoop(loop); };
   requestAnimationFrame(() => requestAnimationFrame(reveal));
   window.CBMeadow = { setScroll: p => { scrollP = p; }, call: i => callDog(dogs[i % dogs.length]) };
 }
