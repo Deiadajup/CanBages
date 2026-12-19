@@ -73,7 +73,8 @@ dig prueba.canbages.com +short        # Linux / macOS
 ## ⚙️ Características técnicas
 
 - **Animaciones con [GSAP](https://gsap.com) 3.13** (ScrollTrigger, SplitText y ScrambleText) y **scroll suave con [Lenis](https://lenis.darkroom.engineering)**. Las librerías están copiadas en `js/vendor/`, así que la web no depende de ningún CDN.
-- **Efectos:** cortina animada entre páginas, imagen que se expande a pantalla completa, titulares letra a letra, texto que se ilumina palabra a palabra, texto que se descifra, contadores, fotos que se destapan con parallax, escena fijada que encoge la foto, scroll horizontal, tarjetas que se apilan, cinta de palabras que acelera con el scroll, foto que sigue al cursor y borde curvo que se aplana.
+- **Prado 3D en la portada** (`js/meadow.js`, WebGL2 sin librerías): hierba que se mueve con el viento, se aparta bajo el cursor y avanza hacia la cámara con el scroll. En móviles dibuja menos hojas y, si el navegador no tiene WebGL2, se muestra una foto.
+- **Efectos:** cortina animada entre páginas, cursor propio, botones magnéticos, horario de hoy en vivo, barras de progreso, imagen que se expande a pantalla completa, titulares letra a letra, texto que se ilumina palabra a palabra, texto que se descifra, contadores, fotos que se destapan con parallax, escena fijada que encoge la foto, scroll horizontal, tarjetas que se apilan, cinta de palabras que acelera con el scroll, foto que sigue al cursor y borde curvo que se aplana.
 - **Accesible:** si el sistema pide reducir el movimiento (`prefers-reduced-motion`), o si el JavaScript no carga, la web se muestra completa y sin animaciones.
 - **Tipografía variable** Archivo alojada en `fonts/`; algunas animaciones juegan con su eje de anchura.
 - **Formulario de reserva sin servidor:** valida los campos y prepara el mensaje para enviarlo por correo (`mailto:`) o por WhatsApp.
@@ -87,6 +88,7 @@ CanBages/
 │   educacion.html, reservar.html, contacto.html   # Páginas (generadas)
 ├── css/site.css         # Estilos comunes
 ├── js/site.js           # Navegación, animaciones y formulario
+├── js/meadow.js         # Prado 3D de la portada
 ├── js/vendor/           # GSAP y Lenis
 ├── fonts/archivo.woff2  # Tipografía
 ├── img/                 # Fotos

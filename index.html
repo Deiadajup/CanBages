@@ -18,16 +18,18 @@
 </head>
 <body data-page="Inicio">
 <a class="skip" href="#main">Saltar al contenido</a>
+<div class="progress" aria-hidden="true"></div>
+<div class="cursor" aria-hidden="true"><span></span></div>
 <div id="curtain" aria-hidden="true"><div class="label"><span>Inicio</span></div><div class="count"></div><div class="bar"></div></div>
 
 <header class="top">
   <a class="logo" href="index.html" data-label="Inicio">Can Bages</a>
   <ul class="menu">
-      <li><a href="residencia.html" data-label="Residencia">Residencia</a></li>
-      <li><a href="tarifas.html" data-label="Tarifas">Tarifas</a></li>
-      <li><a href="peluqueria.html" data-label="Peluquería">Peluquería</a></li>
-      <li><a href="educacion.html" data-label="Educación">Educación</a></li>
-      <li><a href="contacto.html" data-label="Contacto">Contacto</a></li>
+      <li><a href="residencia.html" data-label="Residencia"><span>Residencia</span></a></li>
+      <li><a href="tarifas.html" data-label="Tarifas"><span>Tarifas</span></a></li>
+      <li><a href="peluqueria.html" data-label="Peluquería"><span>Peluquería</span></a></li>
+      <li><a href="educacion.html" data-label="Educación"><span>Educación</span></a></li>
+      <li><a href="contacto.html" data-label="Contacto"><span>Contacto</span></a></li>
   </ul>
   <a class="btn btn-fill" href="reservar.html" data-label="Reservar">Reservar plaza</a>
   <button class="burger" type="button" aria-expanded="false" aria-controls="drawer">Menú</button>
@@ -48,16 +50,20 @@
 </nav>
 
 <main id="main">
-<section class="hero">
-  <div class="hero-media grain"><img src="img/portada-perro-cesped.jpg" alt="Perro revolcándose feliz en el césped de la finca"></div>
-  <p class="hero-tag">Residencia canina familiar · Castellar del Vallès · Desde 1992</p>
+<section class="hero" data-cursor="Mueve la hierba">
+  <canvas class="meadow" aria-hidden="true"></canvas>
+  <div class="hero-media grain"><img src="img/portada-perro-cesped.jpg" alt="Perro revolcándose feliz en el césped de la finca" fetchpriority="high"></div>
+  <p class="hero-tag">Residencia canina familiar<br>Castellar del Vallès · Desde 1992</p>
   <h1 class="mega hero-title" data-chars>Can Bages</h1>
   <div class="hero-foot">
     <div>
       <p class="lede">Tu tranquilidad, su segundo hogar en plena naturaleza.</p>
       <div class="actions" style="display:flex;gap:12px;flex-wrap:wrap;margin-top:22px"><a class="btn btn-fill" href="reservar.html" data-label="Reservar">Reservar plaza</a><a class="btn" href="residencia.html" data-label="Residencia">Ver la residencia</a></div>
     </div>
-    <p class="scroll-cue"><i></i>Desliza</p>
+    <div class="hero-side">
+      <p class="today" data-hoy></p>
+      <p class="scroll-cue"><i></i>Desliza</p>
+    </div>
   </div>
 </section>
 
@@ -73,7 +79,7 @@
 
 <section class="sec mist">
   <div class="two">
-    <div class="clip" style="aspect-ratio:4/5;border-radius:6px"><img src="img/toni-milia.jpg" alt="Toni Milià paseando con un perro por la finca"></div>
+    <div class="clip" style="aspect-ratio:4/5;border-radius:6px"><img loading="lazy" decoding="async" src="img/toni-milia.jpg" alt="Toni Milià paseando con un perro por la finca"></div>
     <div style="align-self:center">
       <h2 class="big" data-chars>Detrás de Can Bages</h2>
       <p class="lede" style="margin-top:28px" data-lines>Toni Milià, fundador y especialista en educación y psicología canina, junto a un equipo humano y veterinario apasionado que vigila cada detalle de su salud y bienestar.</p>
@@ -83,7 +89,7 @@
 </section>
 
 <section class="night">
-  <div class="night-media"><img src="img/casa-entre-arboles.jpg" alt="Nuestra casa, dentro del recinto de la residencia"></div>
+  <div class="night-media"><img loading="lazy" decoding="async" src="img/casa-entre-arboles.jpg" alt="Nuestra casa, dentro del recinto de la residencia"></div>
   <h2 class="big night-title" data-text="El turno de noche">El turno de noche</h2>
   <ul class="night-lines mega" aria-label="Vivimos aquí, 24 horas, todo el año">
     <li><span>Vivimos aquí.</span></li>
@@ -102,12 +108,13 @@
     <p class="lede" data-lines>Cinco razones por las que las familias vuelven a confiarnos a su perro año tras año.</p>
   </div>
   <div class="htrack">
-    <article class="panel grain"><img src="img/finca-edificios.jpg" alt="Edificios de la finca entre árboles"><div class="panel-in"><p class="pos">1 / 5</p><div><h3 class="mega">Nuestra casa es su residencia</h3><p style="margin-top:16px">Tener nuestra vivienda en el mismo recinto nos permite estar siempre presentes y actuar de inmediato ante cualquier necesidad nocturna o emergencia.</p><p class="say">Siempre presentes.</p></div></div></article>
-    <article class="panel grain"><img src="img/paseo-grupo.jpg" alt="Grupo de perros paseando con sus guías"><div class="panel-in"><p class="pos">2 / 5</p><div><h3 class="mega">Un educador en cada paseo</h3><p style="margin-top:16px">No soltamos a los perros sin más. Analizamos el carácter de tu compañero y lo emparejamos solo con amigos totalmente compatibles, para que disfrute de paseos divertidos y sin estrés.</p><p class="say">Solo amigos compatibles.</p></div></div></article>
-    <article class="panel grain"><img src="img/finca-nieve.jpg" alt="La finca nevada en invierno"><div class="panel-in"><p class="pos">3 / 5</p><div><h3 class="mega">El cuidado de toda una vida</h3><p style="margin-top:16px">Llevamos desde 1992 dedicándonos en cuerpo y alma a los perros. Esa experiencia nos permite saber exactamente qué necesita cada uno para estar feliz.</p><p class="say">Desde 1992.</p></div></div></article>
-    <article class="panel grain"><img src="img/finca-patio-agility.jpg" alt="Campo de la finca con árboles al fondo"><div class="panel-in"><p class="pos">4 / 5</p><div><h3 class="mega">Un entorno libre de estrés</h3><p style="margin-top:16px">10.000 m² rodeados de naturaleza en Castellar del Vallès. El aire puro y la tranquilidad del campo son la mejor medicina contra la ansiedad de la separación.</p><p class="say">Aire puro y campo.</p></div></div></article>
-    <article class="panel grain"><img src="img/peluqueria-corte.jpg" alt="Peluquera cortando el pelo a un perro"><div class="panel-in"><p class="pos">5 / 5</p><div><h3 class="mega">Estancia y peluquería</h3><p style="margin-top:16px">Aprovecha sus días con nosotros para que vuelva a casa impecable: nos encargamos de su baño, cepillado y corte según su raza.</p><p class="say">Vuelve impecable.</p></div></div></article>
+    <article class="panel grain"><img loading="lazy" decoding="async" src="img/finca-edificios.jpg" alt="Edificios de la finca entre árboles"><div class="panel-in"><p class="pos">1 / 5</p><div><h3 class="mega">Nuestra casa es su residencia</h3><p style="margin-top:16px">Tener nuestra vivienda en el mismo recinto nos permite estar siempre presentes y actuar de inmediato ante cualquier necesidad nocturna o emergencia.</p><p class="say">Siempre presentes.</p></div></div></article>
+    <article class="panel grain"><img loading="lazy" decoding="async" src="img/paseo-grupo.jpg" alt="Grupo de perros paseando con sus guías"><div class="panel-in"><p class="pos">2 / 5</p><div><h3 class="mega">Un educador en cada paseo</h3><p style="margin-top:16px">No soltamos a los perros sin más. Analizamos el carácter de tu compañero y lo emparejamos solo con amigos totalmente compatibles, para que disfrute de paseos divertidos y sin estrés.</p><p class="say">Solo amigos compatibles.</p></div></div></article>
+    <article class="panel grain"><img loading="lazy" decoding="async" src="img/finca-nieve.jpg" alt="La finca nevada en invierno"><div class="panel-in"><p class="pos">3 / 5</p><div><h3 class="mega">El cuidado de toda una vida</h3><p style="margin-top:16px">Llevamos desde 1992 dedicándonos en cuerpo y alma a los perros. Esa experiencia nos permite saber exactamente qué necesita cada uno para estar feliz.</p><p class="say">Desde 1992.</p></div></div></article>
+    <article class="panel grain"><img loading="lazy" decoding="async" src="img/finca-patio-agility.jpg" alt="Campo de la finca con árboles al fondo"><div class="panel-in"><p class="pos">4 / 5</p><div><h3 class="mega">Un entorno libre de estrés</h3><p style="margin-top:16px">10.000 m² rodeados de naturaleza en Castellar del Vallès. El aire puro y la tranquilidad del campo son la mejor medicina contra la ansiedad de la separación.</p><p class="say">Aire puro y campo.</p></div></div></article>
+    <article class="panel grain"><img loading="lazy" decoding="async" src="img/peluqueria-corte.jpg" alt="Peluquera cortando el pelo a un perro"><div class="panel-in"><p class="pos">5 / 5</p><div><h3 class="mega">Estancia y peluquería</h3><p style="margin-top:16px">Aprovecha sus días con nosotros para que vuelva a casa impecable: nos encargamos de su baño, cepillado y corte según su raza.</p><p class="say">Vuelve impecable.</p></div></div></article>
   </div>
+  <div class="hprogress" aria-hidden="true"><i></i></div>
 </section>
 
 <section class="sec-tight">
@@ -129,7 +136,7 @@
     <li><a href="contacto.html" data-label="Contacto"><span class="big">Contacto</span><p>Teléfonos, correo y cómo llegar.</p></a></li>
   </ul>
   <div class="peek" aria-hidden="true">
-    <img src="img/nave-habitaciones.jpg" alt=""><img src="img/dos-huskies.jpg" alt=""><img src="img/peluqueria-secado.jpg" alt=""><img src="img/educacion-agility-salto.jpg" alt=""><img src="img/furgoneta-recogida.jpg" alt="">
+    <img loading="lazy" decoding="async" src="img/nave-habitaciones.jpg" alt=""><img loading="lazy" decoding="async" src="img/dos-huskies.jpg" alt=""><img loading="lazy" decoding="async" src="img/peluqueria-secado.jpg" alt=""><img loading="lazy" decoding="async" src="img/educacion-agility-salto.jpg" alt=""><img loading="lazy" decoding="async" src="img/furgoneta-recogida.jpg" alt="">
   </div>
 </section>
 
@@ -167,6 +174,7 @@
 <script src="js/vendor/SplitText.min.js" defer></script>
 <script src="js/vendor/ScrambleTextPlugin.min.js" defer></script>
 <script src="js/vendor/lenis.min.js" defer></script>
+<script src="js/meadow.js" defer></script>
 <script src="js/site.js" defer></script>
 </body>
 </html>

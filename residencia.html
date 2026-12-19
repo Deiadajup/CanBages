@@ -17,16 +17,18 @@
 </head>
 <body data-page="Residencia">
 <a class="skip" href="#main">Saltar al contenido</a>
+<div class="progress" aria-hidden="true"></div>
+<div class="cursor" aria-hidden="true"><span></span></div>
 <div id="curtain" aria-hidden="true"><div class="label"><span>Residencia</span></div><div class="count"></div><div class="bar"></div></div>
 
 <header class="top">
   <a class="logo" href="index.html" data-label="Inicio">Can Bages</a>
   <ul class="menu">
-      <li><a href="residencia.html" data-label="Residencia" aria-current="page">Residencia</a></li>
-      <li><a href="tarifas.html" data-label="Tarifas">Tarifas</a></li>
-      <li><a href="peluqueria.html" data-label="Peluquería">Peluquería</a></li>
-      <li><a href="educacion.html" data-label="Educación">Educación</a></li>
-      <li><a href="contacto.html" data-label="Contacto">Contacto</a></li>
+      <li><a href="residencia.html" data-label="Residencia" aria-current="page"><span>Residencia</span></a></li>
+      <li><a href="tarifas.html" data-label="Tarifas"><span>Tarifas</span></a></li>
+      <li><a href="peluqueria.html" data-label="Peluquería"><span>Peluquería</span></a></li>
+      <li><a href="educacion.html" data-label="Educación"><span>Educación</span></a></li>
+      <li><a href="contacto.html" data-label="Contacto"><span>Contacto</span></a></li>
   </ul>
   <a class="btn btn-fill" href="reservar.html" data-label="Reservar">Reservar plaza</a>
   <button class="burger" type="button" aria-expanded="false" aria-controls="drawer">Menú</button>
@@ -47,7 +49,7 @@
 </nav>
 <main id="main">
 <section class="phero grain">
-  <div class="pmedia"><img src="img/finca-patio-agility.jpg" alt="Campo de la finca de Can Bages con árboles al fondo" style="object-position:50% 50%"></div>
+  <div class="pmedia"><img src="img/finca-patio-agility.jpg" alt="Campo de la finca de Can Bages con árboles al fondo" style="object-position:50% 50%" fetchpriority="high"></div>
   <div class="phero-in">
     <p class="crumb">Residencia canina</p>
     <h1 class="mega" data-chars>La residencia</h1>
@@ -68,11 +70,11 @@
 <section class="sec" style="padding-top:0" data-stick>
   <div class="stick">
     <div class="stick-media grain">
-      <img src="img/nave-habitaciones.jpg" alt="La nave cubierta con las habitaciones">
-      <img src="img/patio-vallado.jpg" alt="Uno de los patios para los paseos">
-      <img src="img/perros-tumbados.jpg" alt="Dos perros descansando en el campo">
-      <img src="img/recepcion-interior.jpg" alt="La recepción de la residencia">
-      <img src="img/furgoneta-recogida.jpg" alt="Furgoneta de recogida y entrega a domicilio">
+      <img loading="lazy" decoding="async" src="img/nave-habitaciones.jpg" alt="La nave cubierta con las habitaciones">
+      <img loading="lazy" decoding="async" src="img/patio-vallado.jpg" alt="Uno de los patios para los paseos">
+      <img loading="lazy" decoding="async" src="img/perros-tumbados.jpg" alt="Dos perros descansando en el campo">
+      <img loading="lazy" decoding="async" src="img/recepcion-interior.jpg" alt="La recepción de la residencia">
+      <img loading="lazy" decoding="async" src="img/furgoneta-recogida.jpg" alt="Furgoneta de recogida y entrega a domicilio">
       <p class="cap">La nave cubierta con las habitaciones</p>
     </div>
     <ol class="steps" aria-label="Lo que incluye la estancia">
@@ -116,6 +118,7 @@
         </table>
         <p class="note">Si es la primera vez que se queda, te recomendamos traerlo por la mañana para que haga una buena socialización con el entorno y los perros.</p>
         <p style="margin-top:14px;font-weight:700">Domingos y festivos, cerrado al público.</p>
+        <p class="today today-light" data-hoy></p>
       </div>
     </div>
   </div>

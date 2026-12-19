@@ -17,16 +17,18 @@
 </head>
 <body data-page="Educación">
 <a class="skip" href="#main">Saltar al contenido</a>
+<div class="progress" aria-hidden="true"></div>
+<div class="cursor" aria-hidden="true"><span></span></div>
 <div id="curtain" aria-hidden="true"><div class="label"><span>Educación</span></div><div class="count"></div><div class="bar"></div></div>
 
 <header class="top">
   <a class="logo" href="index.html" data-label="Inicio">Can Bages</a>
   <ul class="menu">
-      <li><a href="residencia.html" data-label="Residencia">Residencia</a></li>
-      <li><a href="tarifas.html" data-label="Tarifas">Tarifas</a></li>
-      <li><a href="peluqueria.html" data-label="Peluquería">Peluquería</a></li>
-      <li><a href="educacion.html" data-label="Educación" aria-current="page">Educación</a></li>
-      <li><a href="contacto.html" data-label="Contacto">Contacto</a></li>
+      <li><a href="residencia.html" data-label="Residencia"><span>Residencia</span></a></li>
+      <li><a href="tarifas.html" data-label="Tarifas"><span>Tarifas</span></a></li>
+      <li><a href="peluqueria.html" data-label="Peluquería"><span>Peluquería</span></a></li>
+      <li><a href="educacion.html" data-label="Educación" aria-current="page"><span>Educación</span></a></li>
+      <li><a href="contacto.html" data-label="Contacto"><span>Contacto</span></a></li>
   </ul>
   <a class="btn btn-fill" href="reservar.html" data-label="Reservar">Reservar plaza</a>
   <button class="burger" type="button" aria-expanded="false" aria-controls="drawer">Menú</button>
@@ -47,7 +49,7 @@
 </nav>
 <main id="main">
 <section class="phero grain">
-  <div class="pmedia"><img src="img/educacion-agility-salto.jpg" alt="Perro saltando un obstáculo junto a su guía" style="object-position:50% 40%"></div>
+  <div class="pmedia"><img src="img/educacion-agility-salto.jpg" alt="Perro saltando un obstáculo junto a su guía" style="object-position:50% 40%" fetchpriority="high"></div>
   <div class="phero-in">
     <p class="crumb">Educación canina</p>
     <h1 class="mega" data-chars>Educación canina</h1>
@@ -66,12 +68,12 @@
 <section class="sec mist" style="padding-top:clamp(70px,9vw,120px)">
   <h2 class="mega" data-chars>Modalidades</h2>
   <div class="stack">
-    <article class="card"><div><h3 class="mega">Baby-can</h3><p class="meta">Para cachorros</p><p>Socialización y normas básicas desde el primer día: dónde dormir, el collar y la correa, qué puede morder y dónde hacer sus necesidades. Así evitamos fobias, miedos y ansiedad en el futuro.</p></div><div class="clip"><img src="img/cachorro-nina.jpg" alt="Niña con un cachorro de pastor"></div></article>
-    <article class="card"><div><h3 class="mega">Obediencia en grupo</h3><p class="meta">De 4 a 6 meses · dos días por semana</p><p>Varios propietarios con sus perros trabajan a la vez con el educador. Es la opción más económica y la que más trabaja la sociabilidad. Todo el año, salvo del 15 de julio al 15 de septiembre.</p></div><div class="clip"><img src="img/educacion-grupo-campo.jpg" alt="Clase de obediencia en grupo en el campo"></div></article>
-    <article class="card"><div><h3 class="mega">Personalizada</h3><p class="meta">En el horario que acordemos</p><p>En el centro, con el educador dedicado solo a ti y a tu perro. Para quien no puede venir a los grupos o quiere un proceso más rápido.</p></div><div class="clip"><img src="img/educacion-adiestramiento.jpg" alt="Educador trabajando con un perro"></div></article>
-    <article class="card"><div><h3 class="mega">En residencia</h3><p class="meta">De 6 a 8 semanas</p><p>Tu perro vive en el centro y un instructor se encarga de su cuidado y su educación. Después recomendamos al menos un mes en el grupo de obediencia antes de volver a casa.</p></div><div class="clip"><img src="img/educacion-paseo-guia.jpg" alt="Guía paseando con un perro junto a un obstáculo"></div></article>
-    <article class="card"><div><h3 class="mega">A domicilio</h3><p class="meta">4 o 5 semanas</p><p>La opción más rápida e intensiva: el educador va a tu casa y te enseña a controlar a tu perro en casa y en los paseos.</p></div><div class="clip"><img src="img/agility-cono.jpg" alt="Perro corriendo en el campo de entrenamiento"></div></article>
-    <article class="card"><div><h3 class="mega">Corrección de conductas</h3><p class="meta">Programa a medida</p><p>Para desobediencia, miedos, inseguridad, dominancia, ansiedad o conductas destructivas. Un especialista en comportamiento canino adapta el programa a tu perro.</p></div><div class="clip"><img src="img/rottweiler.jpg" alt="Rottweiler atento en el campo"></div></article>
+    <article class="card"><div><h3 class="mega">Baby-can</h3><p class="meta">Para cachorros</p><p>Socialización y normas básicas desde el primer día: dónde dormir, el collar y la correa, qué puede morder y dónde hacer sus necesidades. Así evitamos fobias, miedos y ansiedad en el futuro.</p></div><div class="clip"><img loading="lazy" decoding="async" src="img/cachorro-nina.jpg" alt="Niña con un cachorro de pastor"></div></article>
+    <article class="card"><div><h3 class="mega">Obediencia en grupo</h3><p class="meta">De 4 a 6 meses · dos días por semana</p><p>Varios propietarios con sus perros trabajan a la vez con el educador. Es la opción más económica y la que más trabaja la sociabilidad. Todo el año, salvo del 15 de julio al 15 de septiembre.</p></div><div class="clip"><img loading="lazy" decoding="async" src="img/educacion-grupo-campo.jpg" alt="Clase de obediencia en grupo en el campo"></div></article>
+    <article class="card"><div><h3 class="mega">Personalizada</h3><p class="meta">En el horario que acordemos</p><p>En el centro, con el educador dedicado solo a ti y a tu perro. Para quien no puede venir a los grupos o quiere un proceso más rápido.</p></div><div class="clip"><img loading="lazy" decoding="async" src="img/educacion-adiestramiento.jpg" alt="Educador trabajando con un perro"></div></article>
+    <article class="card"><div><h3 class="mega">En residencia</h3><p class="meta">De 6 a 8 semanas</p><p>Tu perro vive en el centro y un instructor se encarga de su cuidado y su educación. Después recomendamos al menos un mes en el grupo de obediencia antes de volver a casa.</p></div><div class="clip"><img loading="lazy" decoding="async" src="img/educacion-paseo-guia.jpg" alt="Guía paseando con un perro junto a un obstáculo"></div></article>
+    <article class="card"><div><h3 class="mega">A domicilio</h3><p class="meta">4 o 5 semanas</p><p>La opción más rápida e intensiva: el educador va a tu casa y te enseña a controlar a tu perro en casa y en los paseos.</p></div><div class="clip"><img loading="lazy" decoding="async" src="img/agility-cono.jpg" alt="Perro corriendo en el campo de entrenamiento"></div></article>
+    <article class="card"><div><h3 class="mega">Corrección de conductas</h3><p class="meta">Programa a medida</p><p>Para desobediencia, miedos, inseguridad, dominancia, ansiedad o conductas destructivas. Un especialista en comportamiento canino adapta el programa a tu perro.</p></div><div class="clip"><img loading="lazy" decoding="async" src="img/rottweiler.jpg" alt="Rottweiler atento en el campo"></div></article>
   </div>
 </section>
 

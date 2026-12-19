@@ -17,16 +17,18 @@
 </head>
 <body data-page="Peluquería">
 <a class="skip" href="#main">Saltar al contenido</a>
+<div class="progress" aria-hidden="true"></div>
+<div class="cursor" aria-hidden="true"><span></span></div>
 <div id="curtain" aria-hidden="true"><div class="label"><span>Peluquería</span></div><div class="count"></div><div class="bar"></div></div>
 
 <header class="top">
   <a class="logo" href="index.html" data-label="Inicio">Can Bages</a>
   <ul class="menu">
-      <li><a href="residencia.html" data-label="Residencia">Residencia</a></li>
-      <li><a href="tarifas.html" data-label="Tarifas">Tarifas</a></li>
-      <li><a href="peluqueria.html" data-label="Peluquería" aria-current="page">Peluquería</a></li>
-      <li><a href="educacion.html" data-label="Educación">Educación</a></li>
-      <li><a href="contacto.html" data-label="Contacto">Contacto</a></li>
+      <li><a href="residencia.html" data-label="Residencia"><span>Residencia</span></a></li>
+      <li><a href="tarifas.html" data-label="Tarifas"><span>Tarifas</span></a></li>
+      <li><a href="peluqueria.html" data-label="Peluquería" aria-current="page"><span>Peluquería</span></a></li>
+      <li><a href="educacion.html" data-label="Educación"><span>Educación</span></a></li>
+      <li><a href="contacto.html" data-label="Contacto"><span>Contacto</span></a></li>
   </ul>
   <a class="btn btn-fill" href="reservar.html" data-label="Reservar">Reservar plaza</a>
   <button class="burger" type="button" aria-expanded="false" aria-controls="drawer">Menú</button>
@@ -47,7 +49,7 @@
 </nav>
 <main id="main">
 <section class="phero grain">
-  <div class="pmedia"><img src="img/peluqueria-albornoz.jpg" alt="Perro pequeño envuelto en un albornoz después del baño" style="object-position:50% 35%"></div>
+  <div class="pmedia"><img src="img/peluqueria-albornoz.jpg" alt="Perro pequeño envuelto en un albornoz después del baño" style="object-position:50% 35%" fetchpriority="high"></div>
   <div class="phero-in">
     <p class="crumb">Peluquería canina</p>
     <h1 class="mega" data-chars>Guapo y limpio</h1>
@@ -58,10 +60,10 @@
 <section class="sec">
   <p class="scrub" data-scrub>La higiene y la estética de tu perro no son un lujo: son una necesidad para su salud y su vitalidad.</p>
   <div class="gallery">
-    <div class="clip g1"><img src="img/peluqueria-corte.jpg" alt="Peluquera cortando el pelo a un perro"></div>
-    <div class="clip g2"><img src="img/peluqueria-secado.jpg" alt="Secado de un perro con secador"></div>
-    <div class="clip g3"><img src="img/peluqueria-bano.jpg" alt="Perro en la bañera de la peluquería"></div>
-    <div class="clip g4"><img src="img/yorkshire.jpg" alt="Yorkshire peinado y arreglado"></div>
+    <div class="clip g1"><img loading="lazy" decoding="async" src="img/peluqueria-corte.jpg" alt="Peluquera cortando el pelo a un perro"></div>
+    <div class="clip g2"><img loading="lazy" decoding="async" src="img/peluqueria-secado.jpg" alt="Secado de un perro con secador"></div>
+    <div class="clip g3"><img loading="lazy" decoding="async" src="img/peluqueria-bano.jpg" alt="Perro en la bañera de la peluquería"></div>
+    <div class="clip g4"><img loading="lazy" decoding="async" src="img/yorkshire.jpg" alt="Yorkshire peinado y arreglado"></div>
   </div>
 </section>
 

@@ -3,6 +3,7 @@
 Uso:  python3 _fuente/build.py   (desde la carpeta raíz del repositorio)
 Cada página es un bloque de HTML de abajo; la cabecera, el menú y el pie son comunes.
 """
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -42,12 +43,14 @@ def head(title, desc, extra=""):
 def header(current, label):
     cur = ' aria-current="page"'
     items = "\n".join(
-        f'      <li><a href="{href}" data-label="{name}"{cur if href == current else ""}>{name}</a></li>'
+        f'      <li><a href="{href}" data-label="{name}"{cur if href == current else ""}><span>{name}</span></a></li>'
         for href, name in NAV)
     drawer = "\n".join(
         f'      <li><a class="big" href="{href}" data-label="{name}">{name}</a></li>' for href, name in NAV)
     return f"""<body data-page="{label}">
 <a class="skip" href="#main">Saltar al contenido</a>
+<div class="progress" aria-hidden="true"></div>
+<div class="cursor" aria-hidden="true"><span></span></div>
 <div id="curtain" aria-hidden="true"><div class="label"><span>{label}</span></div><div class="count"></div><div class="bar"></div></div>
 
 <header class="top">
@@ -100,7 +103,7 @@ FOOT = """
 <script src="js/vendor/SplitText.min.js" defer></script>
 <script src="js/vendor/ScrambleTextPlugin.min.js" defer></script>
 <script src="js/vendor/lenis.min.js" defer></script>
-<script src="js/site.js" defer></script>
+__MEADOW__<script src="js/site.js" defer></script>
 </body>
 </html>
 """
@@ -120,7 +123,7 @@ def cta(title, text, primary=("reservar.html", "Reservar plaza", "Reservar")):
 def phero(crumb, title, lede, img, alt, pos="50% 50%"):
     return f"""
 <section class="phero grain">
-  <div class="pmedia"><img src="img/{img}.jpg" alt="{alt}" style="object-position:{pos}"></div>
+  <div class="pmedia"><img src="img/{img}.jpg" alt="{alt}" style="object-position:{pos}" fetchpriority="high"></div>
   <div class="phero-in">
     <p class="crumb">{crumb}</p>
     <h1 class="mega" data-chars>{title}</h1>
@@ -139,16 +142,20 @@ PAGES["index.html"] = ("Inicio",
          '<script type="application/ld+json">{"@context":"https://schema.org","@type":"LocalBusiness","name":"Residencia Canina Can Bages","url":"https://canbages.com/","telephone":["+34937145448","+34610210824"],"email":"info@canbages.com","foundingDate":"1992","description":"Residencia canina familiar en plena naturaleza, con peluquería y educación canina.","address":{"@type":"PostalAddress","streetAddress":"Carretera C-1415a, km 30","addressLocality":"Castellar del Vallès","addressRegion":"Barcelona","addressCountry":"ES"}}</script>\n'),
     """
 <main id="main">
-<section class="hero">
-  <div class="hero-media grain"><img src="img/portada-perro-cesped.jpg" alt="Perro revolcándose feliz en el césped de la finca"></div>
-  <p class="hero-tag">Residencia canina familiar · Castellar del Vallès · Desde 1992</p>
+<section class="hero" data-cursor="Mueve la hierba">
+  <canvas class="meadow" aria-hidden="true"></canvas>
+  <div class="hero-media grain"><img src="img/portada-perro-cesped.jpg" alt="Perro revolcándose feliz en el césped de la finca" fetchpriority="high"></div>
+  <p class="hero-tag">Residencia canina familiar<br>Castellar del Vallès · Desde 1992</p>
   <h1 class="mega hero-title" data-chars>Can Bages</h1>
   <div class="hero-foot">
     <div>
       <p class="lede">Tu tranquilidad, su segundo hogar en plena naturaleza.</p>
       <div class="actions" style="display:flex;gap:12px;flex-wrap:wrap;margin-top:22px"><a class="btn btn-fill" href="reservar.html" data-label="Reservar">Reservar plaza</a><a class="btn" href="residencia.html" data-label="Residencia">Ver la residencia</a></div>
     </div>
-    <p class="scroll-cue"><i></i>Desliza</p>
+    <div class="hero-side">
+      <p class="today" data-hoy></p>
+      <p class="scroll-cue"><i></i>Desliza</p>
+    </div>
   </div>
 </section>
 
@@ -199,6 +206,7 @@ PAGES["index.html"] = ("Inicio",
     <article class="panel grain"><img src="img/finca-patio-agility.jpg" alt="Campo de la finca con árboles al fondo"><div class="panel-in"><p class="pos">4 / 5</p><div><h3 class="mega">Un entorno libre de estrés</h3><p style="margin-top:16px">10.000 m² rodeados de naturaleza en Castellar del Vallès. El aire puro y la tranquilidad del campo son la mejor medicina contra la ansiedad de la separación.</p><p class="say">Aire puro y campo.</p></div></div></article>
     <article class="panel grain"><img src="img/peluqueria-corte.jpg" alt="Peluquera cortando el pelo a un perro"><div class="panel-in"><p class="pos">5 / 5</p><div><h3 class="mega">Estancia y peluquería</h3><p style="margin-top:16px">Aprovecha sus días con nosotros para que vuelva a casa impecable: nos encargamos de su baño, cepillado y corte según su raza.</p><p class="say">Vuelve impecable.</p></div></div></article>
   </div>
+  <div class="hprogress" aria-hidden="true"><i></i></div>
 </section>
 
 <section class="sec-tight">
@@ -292,6 +300,7 @@ PAGES["residencia.html"] = ("Residencia",
         </table>
         <p class="note">Si es la primera vez que se queda, te recomendamos traerlo por la mañana para que haga una buena socialización con el entorno y los perros.</p>
         <p style="margin-top:14px;font-weight:700">Domingos y festivos, cerrado al público.</p>
+        <p class="today today-light" data-hoy></p>
       </div>
     </div>
   </div>
@@ -490,7 +499,8 @@ PAGES["contacto.html"] = ("Contacto",
       <a class="tel" href="tel:+34610210824" data-scramble>610 210 824</a>
     </div>
     <div data-stagger>
-      <div class="block"><h3>Correo</h3><p><a href="mailto:info@canbages.com">info@canbages.com</a></p></div>
+      <div class="block"><h3>Hoy</h3><p class="today today-light" data-hoy></p></div>
+      <div class="block" style="margin-top:36px"><h3>Correo</h3><p><a href="mailto:info@canbages.com">info@canbages.com</a></p></div>
       <div class="block" style="margin-top:36px"><h3>Dirección</h3><p>Carretera C-1415a, km 30, entre Castellar del Vallès (a 2,5 km) y Sentmenat (a 1,8 km). Barcelona.</p></div>
       <div class="block" style="margin-top:36px"><h3>Síguenos</h3><p><a href="https://www.facebook.com/profile.php?id=100001734379564" target="_blank" rel="noopener">Residencia Canina Can Bages en Facebook</a></p></div>
     </div>
@@ -508,7 +518,11 @@ PAGES["contacto.html"] = ("Contacto",
 
 def build():
     for name, (label, h, body) in PAGES.items():
-        (ROOT / name).write_text(h + header(name, label) + body + FOOT, encoding="utf-8")
+        foot = FOOT.replace("__MEADOW__", '<script src="js/meadow.js" defer></script>\n' if name == "index.html" else "")
+        html = h + header(name, label) + body + foot
+        # Carga diferida de todas las fotos menos las de cabecera
+        html = re.sub(r'<img (?![^>]*fetchpriority)', '<img loading="lazy" decoding="async" ', html)
+        (ROOT / name).write_text(html, encoding="utf-8")
         print("ok", name)
 
 

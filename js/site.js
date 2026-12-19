@@ -24,7 +24,7 @@
   d.addEventListener('keydown', e => { if (e.key === 'Escape' && burger?.getAttribute('aria-expanded') === 'true') openDrawer(false); });
 
   /* ---------- Formulario de reserva y mapa (funcionan aunque no haya animaciones) ---------- */
-  initForm(); initMap();
+  initForm(); initMap(); initHours();
 
   if (!G || reduce) {
     if (curtain) curtain.style.visibility = 'hidden';
@@ -46,8 +46,9 @@
   }));
 
   /* ---------- Cabecera: se esconde al bajar, vuelve al subir ---------- */
-  const top = $('.top'); let lastY = 0;
-  lenis.on('scroll', ({ scroll }) => {
+  const top = $('.top'), prog = $('.progress'); let lastY = 0;
+  lenis.on('scroll', ({ scroll, limit }) => {
+    if (prog) prog.style.transform = `scaleX(${limit ? scroll / limit : 0})`;
     top.classList.toggle('solid', scroll > innerHeight * .8);
     top.classList.toggle('hide', scroll > lastY && scroll > innerHeight * .5);
     lastY = scroll;
@@ -149,7 +150,7 @@
         scrollTrigger: { trigger: list, start: 'top 85%', once: true } });
     });
 
-    hero(); pageHero(); night(); horizontal(); marquee(); explore(); curve(); stickList(); cards(); footer();
+    hero(); pageHero(); night(); horizontal(); marquee(); explore(); curve(); stickList(); cards(); footer(); cursor(); magnetic();
     ScrollTrigger.refresh();
   }
 
@@ -157,13 +158,14 @@
   function hero() {
     const h = $('.hero'); if (!h) return;
     const media = $('.hero-media', h), img = $('img', media), title = $('.hero-title', h);
-    const tl = gsap.timeline({ scrollTrigger: { trigger: h, start: 'top top', end: '+=140%', pin: true, scrub: 1 } });
-    tl.to(media, { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none' }, 0)
-      .to(img, { scale: 1, ease: 'none' }, 0)
-      .to(title, { fontVariationSettings: () => innerWidth > 700 ? '"wdth" 125' : '"wdth" 84', scale: () => innerWidth > 700 ? 1.15 : 1, ease: 'none' }, 0)
+    const gl = h.classList.contains('gl-on');
+    const tl = gsap.timeline({ scrollTrigger: { trigger: h, start: 'top top', end: '+=140%', pin: true, scrub: 1,
+      onUpdate: s => window.CBMeadow?.setScroll(s.progress) } });
+    if (!gl) tl.to(media, { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none' }, 0).to(img, { scale: 1, ease: 'none' }, 0);
+    tl.to(title, { fontVariationSettings: () => innerWidth > 700 ? '"wdth" 125' : '"wdth" 84', scale: () => innerWidth > 700 ? 1.15 : 1, ease: 'none' }, 0)
       .to(title, { yPercent: -60, opacity: 0, ease: 'power1.in' }, .45)
       .to('.hero-tag, .scroll-cue', { opacity: 0, ease: 'none', duration: .2 }, 0)
-      .from('.hero-foot p, .hero-foot .actions', { y: 60, opacity: 0, ease: 'power2.out', duration: .35, stagger: .06 }, .62);
+      .to('.hero-foot', { y: -30, ease: 'none', duration: 1 }, 0);
   }
 
   /* Cabecera de las páginas interiores: la foto se queda atrás */
@@ -195,7 +197,8 @@
     mm.add('(min-width: 701px)', () => {
       const dist = () => track.scrollWidth - innerWidth;
       const move = gsap.to(track, { x: () => -dist(), ease: 'none',
-        scrollTrigger: { trigger: wrap, start: 'top top', end: () => '+=' + dist(), pin: true, scrub: 1, invalidateOnRefresh: true } });
+        scrollTrigger: { trigger: wrap, start: 'top top', end: () => '+=' + dist(), pin: true, scrub: 1, invalidateOnRefresh: true,
+          onUpdate: s => { const b = $('.hprogress i', wrap); if (b) b.style.transform = `scaleX(${s.progress})`; } } });
       $$('.panel', track).forEach(p => {
         gsap.fromTo($('img', p), { xPercent: 6 }, { xPercent: -6, ease: 'none',
           scrollTrigger: { trigger: p, containerAnimation: move, start: 'left right', end: 'right left', scrub: true } });
@@ -274,6 +277,60 @@
     const g = $('.foot .giant'); if (!g) return;
     gsap.fromTo(g, { fontVariationSettings: '"wdth" 62', yPercent: 40 }, { fontVariationSettings: '"wdth" 92', yPercent: 0, ease: 'none',
       scrollTrigger: { trigger: '.foot', start: 'top bottom', end: 'bottom bottom', scrub: true } });
+  }
+
+
+  /* Cursor propio: un anillo que sigue al ratón y crece sobre enlaces */
+  function cursor() {
+    if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    const c = $('.cursor'); if (!c) return;
+    d.documentElement.classList.add('has-cursor');
+    const span = $('span', c);
+    const xTo = gsap.quickTo(c, 'x', { duration: .45, ease: 'power3' }), yTo = gsap.quickTo(c, 'y', { duration: .45, ease: 'power3' });
+    addEventListener('pointermove', e => { xTo(e.clientX); yTo(e.clientY); }, { passive: true });
+    d.addEventListener('pointerover', e => {
+      const lab = e.target.closest('[data-cursor]'), link = e.target.closest('a,button,label,summary,input,select,textarea');
+      c.classList.toggle('link', !!link);
+      c.classList.toggle('label', !link && !!lab);
+      span.textContent = !link && lab ? lab.dataset.cursor : '';
+    });
+    d.addEventListener('pointerleave', () => gsap.to(c, { opacity: 0, duration: .2 }));
+    d.addEventListener('pointerenter', () => gsap.to(c, { opacity: 1, duration: .2 }));
+  }
+
+  /* Botones magnéticos: se acercan un poco al ratón */
+  function magnetic() {
+    if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    $$('.btn').forEach(b => {
+      const xTo = gsap.quickTo(b, 'x', { duration: .5, ease: 'power3' }), yTo = gsap.quickTo(b, 'y', { duration: .5, ease: 'power3' });
+      b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); xTo((e.clientX - r.left - r.width / 2) * .3); yTo((e.clientY - r.top - r.height / 2) * .4); });
+      b.addEventListener('pointerleave', () => { xTo(0); yTo(0); });
+    });
+  }
+
+  /* Horario de hoy, según la hora de Castellar del Vallès */
+  function initHours() {
+    const els = $$('[data-hoy]'); if (!els.length) return;
+    const update = () => {
+      const parts = Object.fromEntries(new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', weekday: 'long', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' })
+        .formatToParts(new Date()).map(p => [p.type, p.value]));
+      const day = parts.weekday, m = +parts.month, mins = +parts.hour * 60 + +parts.minute;
+      const summer = m >= 4 && m <= 10;
+      const pm = summer ? [17, 19] : [16, 18];
+      let text, open = false;
+      const inR = (a, b) => mins >= a * 60 && mins < b * 60;
+      if (day === 'domingo') text = 'Hoy domingo: cerrado al público.';
+      else if (day === 'sábado') {
+        text = 'Hoy sábado: salidas de 10:00 a 12:00 y entradas de 12:00 a 14:00.';
+        open = inR(10, 14);
+      } else {
+        text = `Hoy ${day}: salidas de 10:00 a 12:00 y entradas de 12:00 a 14:00 y de ${pm[0]}:00 a ${pm[1]}:00.`;
+        open = inR(10, 14) || inR(pm[0], pm[1]);
+      }
+      if (open) text = 'Abierto ahora. ' + text;
+      els.forEach(el => { el.textContent = text + ' Festivos, cerrado.'; el.classList.toggle('open', open); });
+    };
+    update(); setInterval(update, 60000);
   }
 
   /* =================== FORMULARIO =================== */

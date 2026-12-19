@@ -63,9 +63,10 @@ h1,h2,h3{margin:0;font-weight:900}
 .page-light .top{color:#000}
 .logo{font-weight:900;font-stretch:62%;text-transform:uppercase;font-size:1.7rem;line-height:1;text-decoration:none;letter-spacing:.01em}
 .menu{display:flex;gap:26px;margin:0 0 0 auto;padding:0;list-style:none;font-weight:600;font-size:.98rem}
-.menu a{text-decoration:none;position:relative;padding:6px 0}
-.menu a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .4s var(--ease)}
-.menu a:hover::after,.menu a[aria-current=page]::after{transform:scaleX(1);transform-origin:left}
+.menu a{text-decoration:none;position:relative;display:inline-block;height:1.35em;line-height:1.35em;overflow:hidden}
+.menu a span{display:block;text-shadow:0 1.35em 0 currentColor;transition:transform .5s var(--ease)}
+.menu a:hover span{transform:translateY(-1.35em)}
+.menu a[aria-current=page]::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--straw);margin-right:7px;vertical-align:middle;float:left;margin-top:.45em}
 .top .btn{min-height:44px;padding:0 20px}
 .burger{display:none;margin-left:auto;background:none;border:2px solid currentColor;color:inherit;border-radius:999px;min-height:44px;padding:0 18px;font:700 1rem var(--f);cursor:pointer}
 
@@ -320,3 +321,34 @@ input[type=date]{color-scheme:dark}
   .stick-media img+img{display:none}
   .scroll-cue i::after{animation:none}
 }
+
+/* ---------- Prado 3D de la portada ---------- */
+.meadow{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0}
+.hero.gl-on{background:#0b1510}
+.hero.gl-on .hero-media{display:none}
+.hero:not(.gl-on) .meadow{display:none}
+.hero-title{text-shadow:0 2px 40px rgba(0,0,0,.25)}
+.hero-side{display:grid;gap:18px;justify-items:end;text-align:right}
+.hero-tag{line-height:1.35}
+
+/* Horario de hoy */
+.today{display:flex;gap:10px;align-items:flex-start;margin:0;font-size:.98rem;font-weight:600;max-width:34ch;text-align:left}
+.today::before{content:"";flex:0 0 10px;height:10px;border-radius:50%;margin-top:.4em;background:#8a9486}
+.today.open::before{background:#9fd16b;box-shadow:0 0 0 0 rgba(159,209,107,.7);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(159,209,107,0)}100%{box-shadow:0 0 0 0 rgba(159,209,107,0)}}
+.today-light{margin-top:18px;font-size:1.05rem}
+.today-light.open::before{background:#4e8a2c}
+
+/* Barra de progreso de la página */
+.progress{position:fixed;left:0;top:0;height:3px;width:100%;z-index:65;background:var(--straw);transform-origin:left;transform:scaleX(0);pointer-events:none}
+.hprogress{position:absolute;left:var(--g);right:var(--g);bottom:2.2svh;height:2px;background:rgba(255,255,255,.2)}
+.hprogress i{position:absolute;inset:0;background:var(--straw);transform-origin:left;transform:scaleX(0)}
+
+/* Cursor propio (solo con ratón) */
+.cursor{position:fixed;left:0;top:0;z-index:90;pointer-events:none;width:38px;height:38px;margin:-19px 0 0 -19px;border:1.5px solid #fff;border-radius:50%;mix-blend-mode:difference;display:none;place-items:center;transition:width .35s var(--ease),height .35s var(--ease),margin .35s var(--ease),background .35s,border-color .35s}
+.cursor span{font-weight:700;font-size:.82rem;color:#000;opacity:0;white-space:nowrap;transition:opacity .25s}
+.has-cursor .cursor{display:grid}
+.cursor.link{width:64px;height:64px;margin:-32px 0 0 -32px;background:#fff}
+.cursor.label{width:132px;height:132px;margin:-66px 0 0 -66px;background:var(--straw);border-color:var(--straw);mix-blend-mode:normal}
+.cursor.label span{opacity:1}
+@media (max-width:700px){.hero-side{justify-items:start;text-align:left}.hero-side .today{font-size:.92rem}}
